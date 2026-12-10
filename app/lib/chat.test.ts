@@ -1,5 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { MAX_MESSAGE_LENGTH, parseChatRequest } from "./chat";
+import {
+  MAX_BODY_LENGTH,
+  MAX_MESSAGE_LENGTH,
+  MAX_REPLY_LENGTH,
+  parseChatRequest,
+} from "./chat";
 
 function conversation(...texts: string[]) {
   // Alternates user / assistant, ending with the user's latest question.
@@ -58,8 +63,28 @@ describe("parseChatRequest", () => {
     });
   });
 
-  test("the limit is 500 characters", () => {
+  test("the limits are 500, 2,000 and 32,000 characters", () => {
     expect(MAX_MESSAGE_LENGTH).toBe(500);
+    expect(MAX_REPLY_LENGTH).toBe(2000);
+    expect(MAX_BODY_LENGTH).toBe(32000);
+  });
+
+  test("rejects an earlier visitor message over 500 characters as invalid_request", () => {
+    expect(
+      parseChatRequest(conversation("a".repeat(501), "Some reply", "Short")),
+    ).toEqual({ ok: false, error: "invalid_request" });
+  });
+
+  test("rejects an assistant message over 2,000 characters as invalid_request", () => {
+    expect(
+      parseChatRequest(conversation("Hi", "a".repeat(2001), "Short")),
+    ).toEqual({ ok: false, error: "invalid_request" });
+  });
+
+  test("accepts an assistant message of exactly 2,000 characters", () => {
+    expect(
+      parseChatRequest(conversation("Hi", "a".repeat(2000), "Short")).ok,
+    ).toBe(true);
   });
 
   test("accepts exactly 500 characters", () => {

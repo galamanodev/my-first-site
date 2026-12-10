@@ -12,6 +12,31 @@ function chatRequest(body: string) {
 }
 
 describe("POST /api/chat", () => {
+  test("rejects a body over 32,000 characters before parsing it", async () => {
+    // Valid JSON, but a huge "history" of short-enough messages.
+    const messages = Array.from({ length: 100 }, () => ({
+      role: "user",
+      text: "a".repeat(400),
+    }));
+    const response = await POST(chatRequest(JSON.stringify({ messages })));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "invalid_request" });
+  });
+
+  test("rejects a request whose Content-Length is over the limit", async () => {
+    const request = new Request("http://localhost/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Content-Length": "999999",
+      },
+      body: JSON.stringify({ messages: [{ role: "user", text: "Hi" }] }),
+    });
+    const response = await POST(request);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "invalid_request" });
+  });
+
   test("returns 200 with a reply that echoes the question", async () => {
     const response = await POST(
       chatRequest(

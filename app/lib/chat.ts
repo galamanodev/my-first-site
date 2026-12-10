@@ -1,6 +1,10 @@
 // Shared by the server (/api/chat) and the chat window's input field,
 // so the limit can never differ between them.
 export const MAX_MESSAGE_LENGTH = 500;
+// Limits for the rest of the request, so nobody can send a huge "history"
+// (from PR 4 every character of it is sent to Claude and paid for).
+export const MAX_REPLY_LENGTH = 2000;
+export const MAX_BODY_LENGTH = 32000;
 
 export type ChatRole = "user" | "assistant";
 export type ChatMessage = { role: ChatRole; text: string };
@@ -15,10 +19,17 @@ function isChatMessage(value: unknown): value is ChatMessage {
   return (role === "user" || role === "assistant") && typeof text === "string";
 }
 
+function fitsLimit(message: ChatMessage): boolean {
+  const limit = message.role === "user" ? MAX_MESSAGE_LENGTH : MAX_REPLY_LENGTH;
+  return message.text.trim().length <= limit;
+}
+
 /**
  * Checks a request body sent to /api/chat. It must be
  * `{ messages: [{ role, text }, ...] }`, ending with a non-empty question
  * from the user of at most MAX_MESSAGE_LENGTH characters (after trimming).
+ * Earlier messages must fit MAX_MESSAGE_LENGTH (user) or MAX_REPLY_LENGTH
+ * (assistant).
  * The server never trusts the browser, so every field is checked.
  */
 export function parseChatRequest(body: unknown): ParseResult {
@@ -41,6 +52,11 @@ export function parseChatRequest(body: unknown): ParseResult {
   }
   if (question.length > MAX_MESSAGE_LENGTH) {
     return { ok: false, error: "too_long" };
+  }
+  // Earlier messages must fit too. Only the last one gets "too_long", because
+  // that is the question the visitor just typed.
+  if (!messages.slice(0, -1).every(fitsLimit)) {
+    return { ok: false, error: "invalid_request" };
   }
   return { ok: true, question };
 }
