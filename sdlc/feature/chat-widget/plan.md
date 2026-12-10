@@ -57,7 +57,7 @@ Spec: [spec.md](spec.md)
 - [x] /sdlc:plan: 4 tasks
 - [x] /sdlc:build: all 4 tasks done
 - [x] /sdlc:test: 12 criteria + 15 decisions mapped; 2 weak tests strengthened, 4 tests added; layout rendering, sizes, real Enter key and text wrapping left manual
-- [ ] /sdlc:review
+- [x] /sdlc:review: 9 findings (0 critical, 3 important): 7 fixed, 1 won't fix (PR 3), 1 deferred to code-simplify
 - [ ] /sdlc:code-simplify
 
 ## Test evidence
@@ -76,3 +76,4 @@ Spec: [spec.md](spec.md)
 - 2026-12-10 · /sdlc:test · test-engineer gap pass: weak = #4 (message roles not asserted), #10 (scroll target not asserted); gaps = long message, focus on reopen, Escape twice, welcome-only on open, floating button outside dialog
 - 2026-12-10 · /sdlc:test RED · `npx vitest run app/components/ChatWidget.test.tsx` → 1 failed ("visitor and assistant messages are marked by who sent them": no `data-role` on bubbles), 21 passed
 - 2026-12-10 · /sdlc:test GREEN · added `data-role` to each message; `npm run check` → lint clean, typecheck ok, prettier ok, 4 files / 49 tests passed
+- 2026-12-10 · /sdlc:review fixes · one commit per finding (1, 2, 3, 4, 5, 6, 9); RED first for 1 (3 focus tests failed), 2 (log region test failed) and 5 (aria-expanded test failed); 3, 4, 6, 9 are refactors/renames covered by existing tests. Final `npm run check` → lint clean, typecheck ok, prettier ok, 4 files / 54 tests passed
