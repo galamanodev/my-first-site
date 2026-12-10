@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import {
   MAX_MESSAGE_LENGTH,
   type ChatMessage,
@@ -122,8 +129,6 @@ export default function ChatWidget() {
   }, [messages, isWaiting]);
 
   // Every way of closing goes through here, so the conversation always resets.
-  // It only calls state setters and uses refs, which never change between
-  // renders, so the Escape effect below can safely call it without listing it.
   function close() {
     // Cancel a request that is still waiting; its reply belongs to the old conversation.
     requestRef.current?.abort();
@@ -139,13 +144,17 @@ export default function ChatWidget() {
   // Cancel a waiting request if the widget leaves the page.
   useEffect(() => () => requestRef.current?.abort(), []);
 
+  // An "effect event": the Escape listener below always calls the latest close(),
+  // without the effect having to re-run whenever close() changes.
+  const closeOnEscape = useEffectEvent(close);
+
   // While open: focus the input, and let Escape close the chat.
   // The listener is removed when the chat closes or the widget unmounts.
   useEffect(() => {
     if (!isOpen) return;
     inputRef.current?.focus();
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") close();
+      if (event.key === "Escape") closeOnEscape();
     }
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
