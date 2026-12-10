@@ -60,6 +60,17 @@ export default function ChatWidget() {
     listEndRef.current?.scrollIntoView({ block: "end" });
   }, [messages]);
 
+  // Every way of closing goes through here, so the conversation always resets.
+  // It only calls state setters and focuses a ref, which never change between
+  // renders, so the Escape effect below can safely call it without listing it.
+  function close() {
+    setIsOpen(false);
+    setMessages([{ role: "assistant", text: WELCOME_MESSAGE }]);
+    setInput("");
+    // The panel is about to disappear, so give focus back to the button that opens it.
+    toggleRef.current?.focus();
+  }
+
   // While open: focus the input, and let Escape close the chat.
   // The listener is removed when the chat closes or the widget unmounts.
   useEffect(() => {
@@ -71,15 +82,6 @@ export default function ChatWidget() {
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isOpen]);
-
-  // Every way of closing goes through here, so the conversation always resets.
-  function close() {
-    setIsOpen(false);
-    setMessages([{ role: "assistant", text: WELCOME_MESSAGE }]);
-    setInput("");
-    // The panel is about to disappear, so give focus back to the button that opens it.
-    toggleRef.current?.focus();
-  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
