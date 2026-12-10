@@ -75,15 +75,19 @@ export function parseChatRequest(body: unknown): ParseResult {
   return { ok: true, question, messages: clean };
 }
 
-// Keeps a reply within MAX_REPLY_LENGTH, so the next request (which sends it
-// back as history) is never rejected. Rarely needed: the bot is told to be brief.
-export function truncateReply(text: string): string {
-  const reply = text.trim();
-  if (reply.length <= MAX_REPLY_LENGTH) return reply;
+// Fits the next streamed piece of a reply within MAX_REPLY_LENGTH, given how
+// many characters were already sent. The piece that would pass the limit is
+// cut and ends with "…" (full: true), so the whole reply is at most
+// MAX_REPLY_LENGTH and the next request (which sends it back as history) is
+// never rejected. Rarely needed: the bot is told to be brief.
+export function fitReplyChunk(
+  chunk: string,
+  sent: number,
+): { text: string; full: boolean } {
+  const room = MAX_REPLY_LENGTH - 1 - sent;
+  if (chunk.length <= room) return { text: chunk, full: false };
   // An emoji is two UTF-16 units: if the cut falls inside one, drop its
   // first half too, so no broken character shows before the "…".
-  const cut = reply
-    .slice(0, MAX_REPLY_LENGTH - 1)
-    .replace(/[\uD800-\uDBFF]$/, "");
-  return `${cut}…`;
+  const cut = chunk.slice(0, room).replace(/[\uD800-\uDBFF]$/, "");
+  return { text: `${cut}…`, full: true };
 }

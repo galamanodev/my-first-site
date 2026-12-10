@@ -68,9 +68,11 @@ Spec: [spec.md](spec.md)
 
 - [x] /sdlc:spec: approved 2026-12-11 after 4 questions
 - [x] /sdlc:plan: 4 tasks + checkpoint
-- [ ] /sdlc:build
+- [x] /sdlc:build: task 1 done
 - [ ] /sdlc:test
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
 
 ## Test evidence
+- 2026-12-11 · task 1 RED · `npx vitest run app/lib/claude.test.ts` → 16 failed: `streamClaude is not a function` (expected); `chat.test.ts` → 3 failed: `fitReplyChunk is not a function`; `route.test.ts` → 12 failed (route still calls `askClaude`)
+- 2026-12-11 · task 1 GREEN · `streamClaude` (SDK `messages.stream` with the request's signal, waits for the first text, `ClaudeStreamError` mid-stream, aborts when stopped early), `fitReplyChunk` replaces `truncateReply`, route streams `text/plain` and stops at 2,000; `npm run check` → lint clean, typecheck ok, prettier ok, 8 files / 173 tests passed. Mutation check: removing the stop at 2,000 → "stops after 2,000 characters with … and stops Claude" failed; code restored

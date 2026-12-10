@@ -1,13 +1,38 @@
 // @vitest-environment node
 // Server code: use Node's own Request/Response instead of the browser-like jsdom.
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { askClaude } from "../../lib/claude";
+import {
+  ClaudeStreamError,
+  streamClaude,
+  type ReplyChunks,
+} from "../../lib/claude";
 import { loadAboutMe } from "../../lib/systemPrompt";
 import { POST } from "./route";
 
-// Claude is never called for real: askClaude is a mock that answers by default.
-vi.mock("../../lib/claude", () => ({ askClaude: vi.fn() }));
-const askClaudeMock = vi.mocked(askClaude);
+// Claude is never called for real: streamClaude is a mock that answers by
+// default. The real ClaudeStreamError is kept.
+vi.mock("../../lib/claude", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../lib/claude")>();
+  return { ...actual, streamClaude: vi.fn() };
+});
+const streamClaudeMock = vi.mocked(streamClaude);
+
+// A fake reply: yields the pieces, then throws `error` if given. `stopped`
+// tells whether the route stopped it early (which stops Claude).
+function replies(pieces: string[], error?: Error) {
+  const state = { stopped: false };
+  async function* generate() {
+    let done = false;
+    try {
+      for (const piece of pieces) yield piece;
+      done = true;
+      if (error) throw error;
+    } finally {
+      if (!done) state.stopped = true;
+    }
+  }
+  return { chunks: generate() as unknown as ReplyChunks, state };
+}
 
 // The real about-me.md is read, but one test can make the read fail.
 vi.mock("../../lib/systemPrompt", async (importOriginal) => {
@@ -19,8 +44,11 @@ const loadAboutMeMock = vi.mocked(loadAboutMe);
 
 let consoleError: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
-  askClaudeMock.mockReset();
-  askClaudeMock.mockResolvedValue({ ok: true, text: "Gal studies CS." });
+  streamClaudeMock.mockReset();
+  streamClaudeMock.mockImplementation(async () => ({
+    ok: true,
+    chunks: replies(["Gal studies ", "CS."]).chunks,
+  }));
   consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
 });
 afterEach(() => {
@@ -67,30 +95,83 @@ describe("POST /api/chat", () => {
     expect(await response.json()).toEqual({ error: "invalid_request" });
   });
 
-  test("returns 200 with Claude's reply", async () => {
+  test("streams the reply as text/plain, piece by piece", async () => {
     const response = await ask("  What did Gal study?  ");
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ reply: "Gal studies CS." });
+    expect(response.headers.get("Content-Type")).toBe(
+      "text/plain; charset=utf-8",
+    );
+    expect(await response.text()).toBe("Gal studies CS.");
   });
 
-  test("sends the clean conversation and the system prompt built from about-me.md", async () => {
-    await ask("  What did Gal study?  ");
-    expect(askClaudeMock).toHaveBeenCalledTimes(1);
-    const [messages, system] = askClaudeMock.mock.calls[0];
+  test("sends the clean conversation, the system prompt built from about-me.md and the request's signal", async () => {
+    const request = chatRequest(
+      JSON.stringify({
+        messages: [{ role: "user", text: "  What did Gal study?  " }],
+      }),
+    );
+    await POST(request);
+    expect(streamClaudeMock).toHaveBeenCalledTimes(1);
+    const [messages, system, signal] = streamClaudeMock.mock.calls[0];
+    expect(signal).toBe(request.signal);
     expect(messages).toEqual([{ role: "user", text: "What did Gal study?" }]);
     expect(system).toContain("<about_gal>");
     expect(system).toContain("גל עמנו"); // from the real content/about-me.md
   });
 
-  test("truncates a long reply to 2,000 characters", async () => {
-    askClaudeMock.mockResolvedValueOnce({ ok: true, text: "a".repeat(3000) });
-    const { reply } = await (await ask("Hi")).json();
-    expect(reply).toHaveLength(2000);
-    expect(reply.endsWith("…")).toBe(true);
+  test("stops after 2,000 characters with … and stops Claude", async () => {
+    const reply = replies(["a".repeat(1500), "b".repeat(1500), "c"]);
+    streamClaudeMock.mockResolvedValueOnce({ ok: true, chunks: reply.chunks });
+    const text = await (await ask("Hi")).text();
+    expect(text).toHaveLength(2000);
+    expect(text).toBe("a".repeat(1500) + "b".repeat(499) + "…");
+    expect(reply.state.stopped).toBe(true);
+  });
+
+  test("a failure mid-stream ends the stream with an error and logs one line", async () => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "sk-ant-marker-must-not-leak");
+    const reply = replies(
+      ["Gal studies "],
+      new ClaudeStreamError("connection"),
+    );
+    streamClaudeMock.mockResolvedValueOnce({ ok: true, chunks: reply.chunks });
+    const response = await ask("What did Gal study?");
+    vi.unstubAllEnvs();
+    expect(response.status).toBe(200);
+    await expect(response.text()).rejects.toThrow();
+    expect(consoleError).toHaveBeenCalledTimes(1);
+    const logged = consoleError.mock.calls[0].join(" ");
+    expect(logged).toBe("Chat: Claude stream failed (connection)");
+  });
+
+  test("a visitor who leaves mid-stream stops Claude, without a log line", async () => {
+    const reply = replies(["one ", "two ", "three"]);
+    streamClaudeMock.mockResolvedValueOnce({ ok: true, chunks: reply.chunks });
+    const response = await ask("Hi");
+    const reader = response.body!.getReader();
+    await reader.read();
+    await reader.cancel();
+    expect(reply.state.stopped).toBe(true);
+    expect(consoleError).not.toHaveBeenCalled();
+  });
+
+  test("a visitor who left before the first text gets no log line", async () => {
+    const visitor = new AbortController();
+    visitor.abort();
+    streamClaudeMock.mockResolvedValueOnce({ ok: false, reason: "connection" });
+    await POST(
+      new Request("http://localhost/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: [{ role: "user", text: "Hi" }] }),
+        signal: visitor.signal,
+      }),
+    );
+    expect(consoleError).not.toHaveBeenCalled();
   });
 
   test("returns 502 upstream_error and logs only the reason", async () => {
-    askClaudeMock.mockResolvedValueOnce({ ok: false, reason: "429" });
+    streamClaudeMock.mockResolvedValueOnce({ ok: false, reason: "429" });
     const response = await ask("What did Gal study?");
     expect(response.status).toBe(502);
     expect(await response.json()).toEqual({ error: "upstream_error" });
@@ -105,7 +186,7 @@ describe("POST /api/chat", () => {
     const response = await ask("What did Gal study?");
     expect(response.status).toBe(502);
     expect(await response.json()).toEqual({ error: "upstream_error" });
-    expect(askClaudeMock).not.toHaveBeenCalled();
+    expect(streamClaudeMock).not.toHaveBeenCalled();
     expect(consoleError).toHaveBeenCalledTimes(1);
     expect(consoleError.mock.calls[0].join(" ")).toContain(
       "Chat: about-me.md could not be read",
@@ -113,7 +194,7 @@ describe("POST /api/chat", () => {
   });
 
   test("a missing key logs ANTHROPIC_API_KEY is not set", async () => {
-    askClaudeMock.mockResolvedValueOnce({ ok: false, reason: "no_key" });
+    streamClaudeMock.mockResolvedValueOnce({ ok: false, reason: "no_key" });
     const response = await ask("Hi");
     expect(response.status).toBe(502);
     expect(consoleError.mock.calls[0].join(" ")).toContain(
@@ -135,7 +216,7 @@ describe("POST /api/chat", () => {
         }),
       ),
     );
-    expect(askClaudeMock).not.toHaveBeenCalled();
+    expect(streamClaudeMock).not.toHaveBeenCalled();
   });
 
   const tooLongHistory = Array.from({ length: 100 }, () => ({
@@ -187,7 +268,7 @@ describe("POST /api/chat", () => {
         }),
       );
       expect(response.status).toBe(400);
-      expect(askClaudeMock).not.toHaveBeenCalled();
+      expect(streamClaudeMock).not.toHaveBeenCalled();
     },
   );
 
@@ -195,7 +276,7 @@ describe("POST /api/chat", () => {
     "a %s failure logs one line with no key and no question",
     async (reason) => {
       vi.stubEnv("ANTHROPIC_API_KEY", "sk-ant-marker-must-not-leak");
-      askClaudeMock.mockResolvedValueOnce({ ok: false, reason });
+      streamClaudeMock.mockResolvedValueOnce({ ok: false, reason });
       const response = await ask("What did Gal study?");
       vi.unstubAllEnvs();
       expect(response.status).toBe(502);
