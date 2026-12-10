@@ -68,7 +68,7 @@ Spec: [spec.md](spec.md)
 
 - [x] /sdlc:spec: approved 2026-12-11 after 4 questions
 - [x] /sdlc:plan: 4 tasks + checkpoint
-- [x] /sdlc:build: tasks 1–3 done
+- [x] /sdlc:build: all 4 tasks done
 - [ ] /sdlc:test
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
@@ -83,3 +83,4 @@ Spec: [spec.md](spec.md)
 - 2026-12-11 · task 3 RED · `ChatMarkdown.test.tsx` → failed to resolve `./ChatMarkdown` (expected); widget "a bot reply shows Markdown…" → 1 failed
 - 2026-12-11 · task 3 GREEN · `ChatMarkdown` (react-markdown, allowed: p/strong/em/ul/ol/li/a/br, unwrap the rest, links `_blank` + `noopener noreferrer`), used for bot replies only. Two streaming tests now expect "Gal studies" (Markdown drops a paragraph's trailing space; the history text is unchanged). Mutation check: `rel="noopener"` → the link test failed; code restored
 - 2026-12-11 · task 3 checks · `npm run check` → lint clean, typecheck ok, prettier ok, 9 files / 189 tests passed
+- 2026-12-11 · task 4 · `docs/chatbot.md`: PR 5 ✅, log line `Chat: Claude stream failed (…)`, a visitor leaving is not logged, 3 manual checks for streaming/lists/links/closing, CI table row for PR 5; `npm run check` → lint clean, typecheck ok, prettier ok, 9 files / 189 tests passed
