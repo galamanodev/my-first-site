@@ -52,6 +52,11 @@ export function parseChatRequest(body: unknown): ParseResult {
   // Work on a clean copy from here on: trimmed, and only role and text, so the
   // next step (Claude, from PR 4) never sees anything else the browser sent.
   const clean = messages.map(({ role, text }) => ({ role, text: text.trim() }));
+  // Claude requires the conversation to start with the visitor. The window
+  // never sends the welcome message, so only a forged request starts otherwise.
+  if (clean[0].role !== "user") {
+    return { ok: false, error: "invalid_request" };
+  }
   const last = clean[clean.length - 1];
   const question = last.text;
   if (last.role !== "user" || question === "") {
@@ -66,4 +71,12 @@ export function parseChatRequest(body: unknown): ParseResult {
     return { ok: false, error: "invalid_request" };
   }
   return { ok: true, question, messages: clean };
+}
+
+// Keeps a reply within MAX_REPLY_LENGTH, so the next request (which sends it
+// back as history) is never rejected. Rarely needed: the bot is told to be brief.
+export function truncateReply(text: string): string {
+  const reply = text.trim();
+  if (reply.length <= MAX_REPLY_LENGTH) return reply;
+  return `${reply.slice(0, MAX_REPLY_LENGTH - 1)}…`;
 }
