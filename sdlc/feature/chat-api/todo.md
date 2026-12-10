@@ -4,4 +4,4 @@
 - [x] Task 2: החלון שולח לשרת, מציג `…` ואז את התשובה
 - [x] Task 3: שגיאות — בועת שגיאה, ולא נשלחת בהמשך
 - [x] Task 4: סגירה בזמן המתנה מבטלת את הבקשה
-- [ ] Checkpoint: `npm run check` + בדיקה ידנית עם "Slow 3G" + עדכון `docs/chatbot.md`
+- [x] Checkpoint: `npm run check` + בדיקה ידנית עם "Slow 3G" + עדכון `docs/chatbot.md`
