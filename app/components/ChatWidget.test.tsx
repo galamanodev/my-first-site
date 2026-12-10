@@ -62,6 +62,17 @@ describe("ChatWidget", () => {
     expect(closeButtons.filter((b) => !dialog.contains(b))).toHaveLength(1);
   });
 
+  test("the floating button says whether the chat is open, and which panel it controls", () => {
+    render(<ChatWidget />);
+    const toggle = screen.getByRole("button", { name: "Open chat" });
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    openChat();
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(toggle.getAttribute("aria-controls")).toBe(
+      screen.getByRole("dialog").id,
+    );
+  });
+
   test("closes with the X button", () => {
     render(<ChatWidget />);
     openChat();

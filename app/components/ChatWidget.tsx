@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
 const WELCOME_MESSAGE =
   "Hi! I'm Gal's assistant. Ask me about his studies, skills, projects or experience.";
@@ -52,6 +52,7 @@ export default function ChatWidget() {
   const listEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const dialogId = useId();
 
   const trimmedInput = input.trim();
 
@@ -100,6 +101,7 @@ export default function ChatWidget() {
     <div className="fixed right-4 bottom-4 z-50 flex flex-col items-end gap-3">
       {isOpen && (
         <div
+          id={dialogId}
           role="dialog"
           aria-label="Chat with Gal's assistant"
           className="flex w-[85vw] h-[50vh] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xl sm:w-[380px] sm:h-[500px] dark:border-zinc-800 dark:bg-zinc-950"
@@ -166,6 +168,8 @@ export default function ChatWidget() {
         type="button"
         ref={toggleRef}
         aria-label={isOpen ? "Close chat" : "Open chat"}
+        aria-expanded={isOpen}
+        aria-controls={isOpen ? dialogId : undefined}
         onClick={() => (isOpen ? close() : setIsOpen(true))}
         className="flex h-14 w-14 items-center justify-center rounded-full bg-black text-white shadow-lg hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200"
       >
