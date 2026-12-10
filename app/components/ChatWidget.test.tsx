@@ -670,7 +670,8 @@ describe("ChatWidget", () => {
     ]);
     await stream.push("Gal studies ");
     expect(screen.queryByText("…")).toBeNull();
-    expect(messageTexts()).toEqual([WELCOME, "Hello", "Gal studies "]);
+    // Markdown drops the space at the end of a paragraph.
+    expect(messageTexts()).toEqual([WELCOME, "Hello", "Gal studies"]);
     await stream.push("computer science.");
     expect(messageTexts()).toEqual([
       WELCOME,
@@ -707,7 +708,7 @@ describe("ChatWidget", () => {
     expect(messageTexts()).toEqual([
       WELCOME,
       "Hello",
-      "Gal studies ",
+      "Gal studies",
       `Error: ${GENERIC_ERROR}`,
     ]);
     type("Again");
@@ -767,6 +768,21 @@ describe("ChatWidget", () => {
     );
     startSending("מה גל לומד?");
     await screen.findByText("גל לומד");
+  });
+
+  test("a bot reply shows Markdown; the visitor's message and the welcome stay plain text", async () => {
+    render(<ChatWidget />);
+    openChat();
+    fetchMock.mockResolvedValueOnce(
+      streamedAnswer(["Gal studies **computer science**."]),
+    );
+    startSending("Is **this** bold?");
+    const strong = await screen.findByText("computer science");
+    expect(strong.tagName).toBe("STRONG");
+    expect(
+      screen.getByText("Is **this** bold?").querySelector("strong"),
+    ).toBeNull();
+    expect(screen.getByText(WELCOME).querySelector("strong")).toBeNull();
   });
 
   test("Escape does nothing while closed", () => {

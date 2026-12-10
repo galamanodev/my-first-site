@@ -68,7 +68,7 @@ Spec: [spec.md](spec.md)
 
 - [x] /sdlc:spec: approved 2026-12-11 after 4 questions
 - [x] /sdlc:plan: 4 tasks + checkpoint
-- [x] /sdlc:build: tasks 1–2 done
+- [x] /sdlc:build: tasks 1–3 done
 - [ ] /sdlc:test
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
@@ -79,3 +79,7 @@ Spec: [spec.md](spec.md)
 - 2026-12-11 · task 1 GREEN · `streamClaude` (SDK `messages.stream` with the request's signal, waits for the first text, `ClaudeStreamError` mid-stream, aborts when stopped early), `fitReplyChunk` replaces `truncateReply`, route streams `text/plain` and stops at 2,000; `npm run check` → lint clean, typecheck ok, prettier ok, 8 files / 173 tests passed. Mutation check: removing the stop at 2,000 → "stops after 2,000 characters with … and stops Claude" failed; code restored
 - 2026-12-11 · task 2 RED · test server now streams; `npx vitest run app/components/ChatWidget.test.tsx` → 26 failed (window still reads JSON), incl. the 7 new streaming tests (expected)
 - 2026-12-11 · task 2 GREEN · `askServer` reads `response.body` with `TextDecoder({stream})`, one bubble grows by id, … only until the first text, partial text + error bubble on a broken stream, `reader.cancel()` on close, `aria-busy` while streaming; `ChatResponse` → `ChatErrorResponse`. `npm run check` → lint clean, typecheck ok, prettier ok, 8 files / 180 tests passed. Mutation check: … shown for the whole wait → "shows … until the first text, then one bubble that grows" failed; code restored
+- 2026-12-11 · task 3 install · `npm install react-markdown` (approved) → 10.1.0; `npm audit` → the same 2 pre-existing eslint-tooling issues, nothing new
+- 2026-12-11 · task 3 RED · `ChatMarkdown.test.tsx` → failed to resolve `./ChatMarkdown` (expected); widget "a bot reply shows Markdown…" → 1 failed
+- 2026-12-11 · task 3 GREEN · `ChatMarkdown` (react-markdown, allowed: p/strong/em/ul/ol/li/a/br, unwrap the rest, links `_blank` + `noopener noreferrer`), used for bot replies only. Two streaming tests now expect "Gal studies" (Markdown drops a paragraph's trailing space; the history text is unchanged). Mutation check: `rel="noopener"` → the link test failed; code restored
+- 2026-12-11 · task 3 checks · `npm run check` → lint clean, typecheck ok, prettier ok, 9 files / 189 tests passed

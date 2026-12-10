@@ -14,6 +14,7 @@ import {
   type ChatErrorResponse,
   type ChatRole,
 } from "../lib/chat";
+import ChatMarkdown from "./ChatMarkdown";
 
 const WELCOME_MESSAGE =
   "Hi! I'm Gal's assistant. Ask me about his studies, skills, projects or experience.";
@@ -293,6 +294,10 @@ export default function ChatWidget() {
                       <span className="sr-only">Error: </span>
                       <span>{message.text}</span>
                     </>
+                  ) : message.role === "assistant" && !message.kind ? (
+                    // Only the bot's replies are Markdown; what the visitor
+                    // wrote, and the welcome message, stay plain text.
+                    <ChatMarkdown text={message.text} />
                   ) : (
                     message.text
                   )}
