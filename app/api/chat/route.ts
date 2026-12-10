@@ -2,7 +2,7 @@ import {
   MAX_BODY_LENGTH,
   parseChatRequest,
   fitReplyChunk,
-  type ChatResponse,
+  type ChatErrorResponse,
 } from "../../lib/chat";
 import {
   ClaudeStreamError,
@@ -11,8 +11,8 @@ import {
 } from "../../lib/claude";
 import { buildSystemPrompt, loadAboutMe } from "../../lib/systemPrompt";
 
-// Response.json with the answer type checked by TypeScript.
-function answer(body: ChatResponse, status = 200) {
+// Response.json with the error type checked by TypeScript.
+function answer(body: ChatErrorResponse, status: number) {
   return Response.json(body, { status });
 }
 

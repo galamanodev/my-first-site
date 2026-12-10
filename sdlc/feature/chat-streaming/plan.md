@@ -68,11 +68,14 @@ Spec: [spec.md](spec.md)
 
 - [x] /sdlc:spec: approved 2026-12-11 after 4 questions
 - [x] /sdlc:plan: 4 tasks + checkpoint
-- [x] /sdlc:build: task 1 done
+- [x] /sdlc:build: tasks 1–2 done
 - [ ] /sdlc:test
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
 
 ## Test evidence
+
 - 2026-12-11 · task 1 RED · `npx vitest run app/lib/claude.test.ts` → 16 failed: `streamClaude is not a function` (expected); `chat.test.ts` → 3 failed: `fitReplyChunk is not a function`; `route.test.ts` → 12 failed (route still calls `askClaude`)
 - 2026-12-11 · task 1 GREEN · `streamClaude` (SDK `messages.stream` with the request's signal, waits for the first text, `ClaudeStreamError` mid-stream, aborts when stopped early), `fitReplyChunk` replaces `truncateReply`, route streams `text/plain` and stops at 2,000; `npm run check` → lint clean, typecheck ok, prettier ok, 8 files / 173 tests passed. Mutation check: removing the stop at 2,000 → "stops after 2,000 characters with … and stops Claude" failed; code restored
+- 2026-12-11 · task 2 RED · test server now streams; `npx vitest run app/components/ChatWidget.test.tsx` → 26 failed (window still reads JSON), incl. the 7 new streaming tests (expected)
+- 2026-12-11 · task 2 GREEN · `askServer` reads `response.body` with `TextDecoder({stream})`, one bubble grows by id, … only until the first text, partial text + error bubble on a broken stream, `reader.cancel()` on close, `aria-busy` while streaming; `ChatResponse` → `ChatErrorResponse`. `npm run check` → lint clean, typecheck ok, prettier ok, 8 files / 180 tests passed. Mutation check: … shown for the whole wait → "shows … until the first text, then one bubble that grows" failed; code restored

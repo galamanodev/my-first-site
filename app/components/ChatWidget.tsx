@@ -11,7 +11,7 @@ import {
 import {
   MAX_MESSAGE_LENGTH,
   type ChatMessage,
-  type ChatResponse,
+  type ChatErrorResponse,
   type ChatRole,
 } from "../lib/chat";
 
@@ -21,12 +21,13 @@ const GENERIC_ERROR = "Sorry, something went wrong. Please try again.";
 const TOO_LONG_ERROR = `Your message is too long (max ${MAX_MESSAGE_LENGTH} characters).`;
 // Each message has a stable id (used as its React key). The welcome message and
 // error bubbles are part of the window, not of the conversation, so they are
-// never sent to the server.
+// never sent to the server. `streaming` is set on a reply while it arrives.
 type Message = {
   id: string;
   role: ChatRole;
   text: string;
   kind?: "welcome" | "error";
+  streaming?: boolean;
 };
 
 // A new or reset conversation starts with just the welcome message.
@@ -83,19 +84,15 @@ function CloseIcon() {
   );
 }
 
-// Sends the conversation to /api/chat and turns the result into a message:
-// the reply, or an error bubble when the server or the network fails.
+// Sends the conversation to /api/chat and reads the reply as it streams in:
+// each piece of text is passed to onText. Resolves to null when the reply
+// ended normally, or to the text of the error bubble to show after it (after
+// whatever text already arrived, if any).
 async function askServer(
   conversation: ChatMessage[],
   signal: AbortSignal,
-): Promise<Message> {
-  const id = crypto.randomUUID();
-  const errorBubble = (text: string): Message => ({
-    id,
-    role: "assistant",
-    text,
-    kind: "error",
-  });
+  onText: (text: string) => void,
+): Promise<string | null> {
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
@@ -103,14 +100,38 @@ async function askServer(
       body: JSON.stringify({ messages: conversation }),
       signal,
     });
-    const data: Partial<ChatResponse> = await response.json();
-    if (response.ok && "reply" in data && typeof data.reply === "string") {
-      return { id, role: "assistant", text: data.reply };
+    if (!response.ok || !response.body) {
+      const data: Partial<ChatErrorResponse> = await response
+        .json()
+        .catch(() => ({}));
+      return data.error === "too_long" ? TOO_LONG_ERROR : GENERIC_ERROR;
     }
-    const tooLong = "error" in data && data.error === "too_long";
-    return errorBubble(tooLong ? TOO_LONG_ERROR : GENERIC_ERROR);
+
+    const reader = response.body.getReader();
+    // { stream: true } keeps a letter whose bytes are split between two
+    // pieces (Hebrew letters are 2 bytes) until its second half arrives.
+    const decoder = new TextDecoder();
+    let gotText = false;
+    while (true) {
+      const { value, done } = await reader.read();
+      // Closed while streaming: stop reading the old conversation's reply.
+      if (signal.aborted) {
+        await reader.cancel();
+        return null;
+      }
+      const text = done
+        ? decoder.decode()
+        : decoder.decode(value, { stream: true });
+      if (text) {
+        gotText = true;
+        onText(text);
+      }
+      if (done) break;
+    }
+    return gotText ? null : GENERIC_ERROR;
   } catch {
-    return errorBubble(GENERIC_ERROR);
+    // The network failed, or the stream broke in the middle.
+    return GENERIC_ERROR;
   }
 }
 
@@ -127,8 +148,10 @@ export default function ChatWidget() {
   const dialogId = useId();
 
   const trimmedInput = input.trim();
+  // The … bubble shows only until the reply's first piece of text arrives.
+  const showDots = isWaiting && !messages.some((message) => message.streaming);
 
-  // Keep the newest message (or the … bubble) in view.
+  // Keep the newest message (or the … bubble) in view, also as a reply grows.
   useEffect(() => {
     listEndRef.current?.scrollIntoView({ block: "end" });
   }, [messages, isWaiting]);
@@ -183,11 +206,44 @@ export default function ChatWidget() {
 
     const request = new AbortController();
     requestRef.current = request;
-    const answer = await askServer(conversation, request.signal);
+    // The reply bubble is added with the first piece of text, then grows.
+    const replyId = crypto.randomUUID();
+    let started = false;
+    const error = await askServer(conversation, request.signal, (text) => {
+      if (!started) {
+        started = true;
+        setMessages((prev) => [
+          ...prev,
+          { id: replyId, role: "assistant", text, streaming: true },
+        ]);
+      } else {
+        setMessages((prev) =>
+          prev.map((message) =>
+            message.id === replyId
+              ? { ...message, text: message.text + text }
+              : message,
+          ),
+        );
+      }
+    });
     // Closed while waiting: the conversation was reset, so drop the answer.
     if (request.signal.aborted) return;
     requestRef.current = null;
-    setMessages((prev) => [...prev, answer]);
+    setMessages((prev) => {
+      const finished = prev.map((message) =>
+        message.id === replyId ? { ...message, streaming: false } : message,
+      );
+      if (!error) return finished;
+      return [
+        ...finished,
+        {
+          id: crypto.randomUUID(),
+          role: "assistant",
+          text: error,
+          kind: "error",
+        },
+      ];
+    });
     setIsWaiting(false);
   }
 
@@ -226,6 +282,9 @@ export default function ChatWidget() {
                   key={message.id}
                   data-role={message.role}
                   data-kind={message.kind}
+                  // While a reply streams in, screen readers wait and read it
+                  // once, instead of announcing every piece.
+                  aria-busy={message.streaming}
                   className={`max-w-[80%] rounded-2xl px-3 py-2 break-words ${message.kind === "error" ? ERROR_BUBBLE_STYLE : BUBBLE_STYLES[message.role]}`}
                 >
                   {message.kind === "error" ? (
@@ -239,7 +298,7 @@ export default function ChatWidget() {
                   )}
                 </li>
               ))}
-              {isWaiting && (
+              {showDots && (
                 <li
                   data-role="assistant"
                   className={`max-w-[80%] rounded-2xl px-3 py-2 ${BUBBLE_STYLES.assistant}`}
