@@ -25,7 +25,7 @@ function isChatMessage(value: unknown): value is ChatMessage {
 
 function fitsLimit(message: ChatMessage): boolean {
   const limit = message.role === "user" ? MAX_MESSAGE_LENGTH : MAX_REPLY_LENGTH;
-  return message.text.trim().length <= limit;
+  return message.text.length <= limit;
 }
 
 /**
@@ -49,8 +49,11 @@ export function parseChatRequest(body: unknown): ParseResult {
     return { ok: false, error: "invalid_request" };
   }
 
-  const last = messages[messages.length - 1];
-  const question = last.text.trim();
+  // Work on a clean copy from here on: trimmed, and only role and text, so the
+  // next step (Claude, from PR 4) never sees anything else the browser sent.
+  const clean = messages.map(({ role, text }) => ({ role, text: text.trim() }));
+  const last = clean[clean.length - 1];
+  const question = last.text;
   if (last.role !== "user" || question === "") {
     return { ok: false, error: "invalid_request" };
   }
@@ -59,11 +62,8 @@ export function parseChatRequest(body: unknown): ParseResult {
   }
   // Earlier messages must fit too. Only the last one gets "too_long", because
   // that is the question the visitor just typed.
-  if (!messages.slice(0, -1).every(fitsLimit)) {
+  if (!clean.slice(0, -1).every(fitsLimit)) {
     return { ok: false, error: "invalid_request" };
   }
-  // Hand back a clean copy: trimmed, and only role and text, so the next step
-  // (Claude, from PR 4) never sees anything else the browser sent.
-  const clean = messages.map(({ role, text }) => ({ role, text: text.trim() }));
   return { ok: true, question, messages: clean };
 }
