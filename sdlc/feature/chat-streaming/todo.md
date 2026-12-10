@@ -4,4 +4,4 @@
 - [x] Task 2: החלון מציג את הזרימה
 - [x] Task 3: Markdown בבועות הבוט (אישור להתקנת `react-markdown` לפני)
 - [x] Task 4: תיעוד
-- [ ] Checkpoint: בדיקה ידנית (מקומית באישור, ו-Preview)
+- [x] Checkpoint: בדיקה ידנית (מקומית באישור, ו-Preview)
