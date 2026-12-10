@@ -1,9 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 const WELCOME_MESSAGE =
   "Hi! I'm Gal's assistant. Ask me about his studies, skills, projects or experience.";
+// Temporary: replaced by a real answer from /api/chat in PR 3–4.
+const FIXED_REPLY =
+  "Thanks for your message! I'm not connected to AI yet — real answers about Gal are coming soon.";
 
 type Message = { role: "user" | "assistant"; text: string };
 
@@ -42,12 +45,32 @@ function CloseIcon() {
 
 export default function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
-  const [messages] = useState<Message[]>([
+  const [messages, setMessages] = useState<Message[]>([
     { role: "assistant", text: WELCOME_MESSAGE },
   ]);
+  const [input, setInput] = useState("");
+  const listEndRef = useRef<HTMLLIElement>(null);
+
+  const trimmedInput = input.trim();
+
+  // Keep the newest message in view whenever one is added.
+  useEffect(() => {
+    listEndRef.current?.scrollIntoView({ block: "end" });
+  }, [messages]);
 
   function close() {
     setIsOpen(false);
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!trimmedInput) return;
+    setMessages([
+      ...messages,
+      { role: "user", text: trimmedInput },
+      { role: "assistant", text: FIXED_REPLY },
+    ]);
+    setInput("");
   }
 
   return (
@@ -85,7 +108,29 @@ export default function ChatWidget() {
                 {message.text}
               </li>
             ))}
+            <li ref={listEndRef} aria-hidden="true" role="presentation" />
           </ul>
+
+          <form
+            onSubmit={handleSubmit}
+            className="flex gap-2 border-t border-zinc-200 p-3 dark:border-zinc-800"
+          >
+            <input
+              type="text"
+              aria-label="Message"
+              placeholder="Ask something about Gal…"
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              className="min-w-0 flex-1 rounded-full border border-zinc-300 px-4 py-2 text-black outline-none focus:border-black dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50 dark:focus:border-white"
+            />
+            <button
+              type="submit"
+              disabled={!trimmedInput}
+              className="rounded-full bg-black px-4 py-2 font-medium text-white hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-black dark:hover:bg-zinc-200"
+            >
+              Send
+            </button>
+          </form>
         </div>
       )}
 

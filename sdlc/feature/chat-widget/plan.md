@@ -55,7 +55,7 @@ Spec: [spec.md](spec.md)
 
 - [x] /sdlc:spec: approved 2026-12-09 after 6 questions
 - [x] /sdlc:plan: 4 tasks
-- [x] /sdlc:build: task 1 of 4 done
+- [x] /sdlc:build: tasks 1–2 of 4 done
 - [ ] /sdlc:test
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
@@ -64,3 +64,6 @@ Spec: [spec.md](spec.md)
 
 - 2026-12-10 14:18 · task 1 RED · `npx vitest run app/components/ChatWidget.test.tsx` → failed: cannot resolve `./ChatWidget` (expected, component missing)
 - 2026-12-10 14:18 · task 1 GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 4 files / 32 tests passed (5 new)
+- 2026-12-10 · task 2 RED · `npx vitest run app/components/ChatWidget.test.tsx` → 7 failed (expected: no "Message" textbox or "Send" button yet), 5 passed
+- 2026-12-10 · task 2 GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 4 files / 39 tests passed (7 new)
+- Task 2 decision (plan risk): scroll with `scrollIntoView` on an anchor below the list; tests stub it because jsdom lacks it.

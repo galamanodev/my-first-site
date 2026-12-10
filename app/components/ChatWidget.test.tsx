@@ -1,14 +1,37 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import ChatWidget from "./ChatWidget";
 
+// jsdom does not implement scrollIntoView, so we provide a spy for it.
+const scrollIntoView = vi.fn();
+beforeEach(() => {
+  scrollIntoView.mockClear();
+  Element.prototype.scrollIntoView = scrollIntoView;
+});
 afterEach(cleanup);
 
 const WELCOME =
   "Hi! I'm Gal's assistant. Ask me about his studies, skills, projects or experience.";
+const REPLY =
+  "Thanks for your message! I'm not connected to AI yet — real answers about Gal are coming soon.";
 
 function openChat() {
   fireEvent.click(screen.getByRole("button", { name: "Open chat" }));
+}
+
+function type(value: string) {
+  fireEvent.change(screen.getByRole("textbox", { name: "Message" }), {
+    target: { value },
+  });
+}
+
+function send(value: string) {
+  type(value);
+  fireEvent.click(screen.getByRole("button", { name: "Send" }));
+}
+
+function messageTexts() {
+  return screen.getAllByRole("listitem").map((item) => item.textContent);
 }
 
 describe("ChatWidget", () => {
@@ -57,5 +80,69 @@ describe("ChatWidget", () => {
       .find((button) => !screen.getByRole("dialog").contains(button));
     fireEvent.click(floating!);
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  test("sending a message shows it and the fixed reply", () => {
+    render(<ChatWidget />);
+    openChat();
+    send("What did Gal study?");
+    expect(messageTexts()).toEqual([WELCOME, "What did Gal study?", REPLY]);
+  });
+
+  test("Enter sends the message", () => {
+    render(<ChatWidget />);
+    openChat();
+    type("Hello");
+    // Pressing Enter in a form's text field submits the form.
+    fireEvent.submit(screen.getByRole("textbox", { name: "Message" }));
+    expect(messageTexts()).toEqual([WELCOME, "Hello", REPLY]);
+  });
+
+  test("the input is cleared after sending", () => {
+    render(<ChatWidget />);
+    openChat();
+    send("Hello");
+    const input = screen.getByRole("textbox", {
+      name: "Message",
+    }) as HTMLInputElement;
+    expect(input.value).toBe("");
+  });
+
+  test("each message gets its own reply, in order", () => {
+    render(<ChatWidget />);
+    openChat();
+    send("First");
+    send("Second");
+    expect(messageTexts()).toEqual([WELCOME, "First", REPLY, "Second", REPLY]);
+  });
+
+  test("empty or whitespace-only messages are not sent and Send is disabled", () => {
+    render(<ChatWidget />);
+    openChat();
+    const sendButton = screen.getByRole("button", {
+      name: "Send",
+    }) as HTMLButtonElement;
+    expect(sendButton.disabled).toBe(true);
+    type("   ");
+    expect(sendButton.disabled).toBe(true);
+    fireEvent.submit(screen.getByRole("textbox", { name: "Message" }));
+    expect(messageTexts()).toEqual([WELCOME]);
+    type("Hi");
+    expect(sendButton.disabled).toBe(false);
+  });
+
+  test("surrounding spaces are trimmed", () => {
+    render(<ChatWidget />);
+    openChat();
+    send("   Hello there   ");
+    expect(messageTexts()[1]).toBe("Hello there");
+  });
+
+  test("scrolls to the latest message", () => {
+    render(<ChatWidget />);
+    openChat();
+    scrollIntoView.mockClear();
+    send("Hello");
+    expect(scrollIntoView).toHaveBeenCalled();
   });
 });
