@@ -173,6 +173,14 @@ describe("truncateReply", () => {
     expect(cut.slice(0, -1)).toBe("a".repeat(1999));
   });
 
+  test("never cuts an emoji in half", () => {
+    // 1,998 letters, then an emoji (2 UTF-16 units) across the cut point.
+    const reply = truncateReply("a".repeat(1998) + "😀".repeat(10));
+    expect(reply.length).toBeLessThanOrEqual(2000);
+    expect(reply.endsWith("…")).toBe(true);
+    expect(reply).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/);
+  });
+
   test("trims spaces around the reply", () => {
     expect(truncateReply("  Hello  ")).toBe("Hello");
   });

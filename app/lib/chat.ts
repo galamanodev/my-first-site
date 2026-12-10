@@ -80,5 +80,10 @@ export function parseChatRequest(body: unknown): ParseResult {
 export function truncateReply(text: string): string {
   const reply = text.trim();
   if (reply.length <= MAX_REPLY_LENGTH) return reply;
-  return `${reply.slice(0, MAX_REPLY_LENGTH - 1)}…`;
+  // An emoji is two UTF-16 units: if the cut falls inside one, drop its
+  // first half too, so no broken character shows before the "…".
+  const cut = reply
+    .slice(0, MAX_REPLY_LENGTH - 1)
+    .replace(/[\uD800-\uDBFF]$/, "");
+  return `${cut}…`;
 }
