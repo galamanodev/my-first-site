@@ -77,13 +77,17 @@ function CloseIcon() {
 
 // Sends the conversation to /api/chat and turns the result into a message:
 // the reply, or an error bubble when the server or the network fails.
-async function askServer(conversation: ChatMessage[]): Promise<Message> {
+async function askServer(
+  conversation: ChatMessage[],
+  signal: AbortSignal,
+): Promise<Message> {
   const id = crypto.randomUUID();
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ messages: conversation }),
+      signal,
     });
     const data = await response.json();
     if (response.ok) {
@@ -104,6 +108,8 @@ export default function ChatWidget() {
   const listEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  // The request that is waiting for a reply, so closing the chat can cancel it.
+  const requestRef = useRef<AbortController | null>(null);
   const dialogId = useId();
 
   const trimmedInput = input.trim();
@@ -114,15 +120,22 @@ export default function ChatWidget() {
   }, [messages, isWaiting]);
 
   // Every way of closing goes through here, so the conversation always resets.
-  // It only calls state setters and focuses a ref, which never change between
+  // It only calls state setters and uses refs, which never change between
   // renders, so the Escape effect below can safely call it without listing it.
   function close() {
+    // Cancel a request that is still waiting; its reply belongs to the old conversation.
+    requestRef.current?.abort();
+    requestRef.current = null;
     setIsOpen(false);
     setMessages(INITIAL_MESSAGES);
     setInput("");
+    setIsWaiting(false);
     // The panel is about to disappear, so give focus back to the button that opens it.
     toggleRef.current?.focus();
   }
+
+  // Cancel a waiting request if the widget leaves the page.
+  useEffect(() => () => requestRef.current?.abort(), []);
 
   // While open: focus the input, and let Escape close the chat.
   // The listener is removed when the chat closes or the widget unmounts.
@@ -152,7 +165,12 @@ export default function ChatWidget() {
     setInput("");
     setIsWaiting(true);
 
-    const answer = await askServer(conversation);
+    const request = new AbortController();
+    requestRef.current = request;
+    const answer = await askServer(conversation, request.signal);
+    // Closed while waiting: the conversation was reset, so drop the answer.
+    if (request.signal.aborted) return;
+    requestRef.current = null;
     setMessages((prev) => [...prev, answer]);
     setIsWaiting(false);
   }

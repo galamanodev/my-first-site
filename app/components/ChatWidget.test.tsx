@@ -406,6 +406,73 @@ describe("ChatWidget", () => {
     ]);
   });
 
+  // Like the real fetch: the request hangs, and rejects with an AbortError
+  // as soon as its signal is aborted.
+  function holdNextReplyUntilAborted() {
+    fetchMock.mockImplementationOnce(
+      (_url: string, init: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          init.signal?.addEventListener("abort", () =>
+            reject(new DOMException("Aborted", "AbortError")),
+          );
+        }),
+    );
+  }
+
+  function sentSignal(call: number) {
+    return (fetchMock.mock.calls[call][1] as RequestInit).signal;
+  }
+
+  test.each(closeWays)(
+    "closing with %s while waiting aborts the request",
+    (_, close) => {
+      render(<ChatWidget />);
+      openChat();
+      holdNextReplyUntilAborted();
+      startSending("Hello");
+      expect(sentSignal(0)?.aborted).toBe(false);
+      close();
+      expect(sentSignal(0)?.aborted).toBe(true);
+    },
+  );
+
+  test("an aborted request shows no error", async () => {
+    render(<ChatWidget />);
+    openChat();
+    holdNextReplyUntilAborted();
+    startSending("Hello");
+    pressEscape();
+    openChat();
+    // Give the rejected request a chance to (wrongly) add an error bubble.
+    await act(async () => {});
+    expect(screen.queryByText(GENERIC_ERROR)).toBeNull();
+    expect(messageTexts()).toEqual([WELCOME]);
+  });
+
+  test("a reply that arrives after closing is not shown", async () => {
+    render(<ChatWidget />);
+    openChat();
+    // This mock ignores the abort and answers anyway, like a late reply.
+    const release = holdNextReply();
+    startSending("Hello");
+    pressEscape();
+    openChat();
+    await release();
+    expect(messageTexts()).toEqual([WELCOME]);
+  });
+
+  test("after closing while waiting and reopening, sending is open", () => {
+    render(<ChatWidget />);
+    openChat();
+    holdNextReplyUntilAborted();
+    startSending("Hello");
+    pressEscape();
+    openChat();
+    expect(screen.queryByText("…")).toBeNull();
+    type("New question");
+    expect(sendButton().disabled).toBe(false);
+  });
+
   test("Escape does nothing while closed", () => {
     render(<ChatWidget />);
     pressEscape();

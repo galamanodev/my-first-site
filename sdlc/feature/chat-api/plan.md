@@ -63,7 +63,7 @@ Spec: [spec.md](spec.md)
 
 - [x] /sdlc:spec: approved 2026-12-10 after 7 questions
 - [x] /sdlc:plan: 4 tasks + checkpoint
-- [x] /sdlc:build: tasks 1–3 of 4 done
+- [x] /sdlc:build: all 4 tasks done
 - [ ] /sdlc:test
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
@@ -77,3 +77,5 @@ Spec: [spec.md](spec.md)
 - Task 2 fix in the test itself: "the same message twice" first waited for 5 list items, which the `…` bubble satisfied; it now waits for the `…` to disappear.
 - 2026-12-10 · task 3 RED · `npx vitest run app/components/ChatWidget.test.tsx` → 7 failed (expected: no error handling), plus an "Unhandled Rejection" from the network-failure test (the uncaught fetch error the task fixes), 34 passed
 - 2026-12-10 · task 3 GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 6 files / 92 tests passed (7 new), no unhandled errors. A response that isn't JSON (e.g. an HTML 500 page) also falls into the generic error, through the same `catch`.
+- 2026-12-10 · task 4 RED · `npx vitest run app/components/ChatWidget.test.tsx` → 6 failed (expected: no abort; after closing and reopening the `…` bubble stayed and a late reply could land in the new conversation), 41 passed
+- 2026-12-10 · task 4 GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 6 files / 98 tests passed (6 new), no unhandled errors
