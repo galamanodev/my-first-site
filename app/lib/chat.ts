@@ -11,7 +11,8 @@ export type ChatMessage = { role: ChatRole; text: string };
 export type ChatError = "invalid_request" | "too_long";
 
 export type ParseResult =
-  { ok: true; question: string } | { ok: false; error: ChatError };
+  | { ok: true; question: string; messages: ChatMessage[] }
+  | { ok: false; error: ChatError };
 
 function isChatMessage(value: unknown): value is ChatMessage {
   if (typeof value !== "object" || value === null) return false;
@@ -58,5 +59,8 @@ export function parseChatRequest(body: unknown): ParseResult {
   if (!messages.slice(0, -1).every(fitsLimit)) {
     return { ok: false, error: "invalid_request" };
   }
-  return { ok: true, question };
+  // Hand back a clean copy: trimmed, and only role and text, so the next step
+  // (Claude, from PR 4) never sees anything else the browser sent.
+  const clean = messages.map(({ role, text }) => ({ role, text: text.trim() }));
+  return { ok: true, question, messages: clean };
 }

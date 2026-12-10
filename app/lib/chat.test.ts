@@ -21,13 +21,34 @@ describe("parseChatRequest", () => {
     expect(parseChatRequest(conversation("  What did Gal study?  "))).toEqual({
       ok: true,
       question: "What did Gal study?",
+      messages: [{ role: "user", text: "What did Gal study?" }],
+    });
+  });
+
+  test("returns the whole conversation, trimmed, with only role and text", () => {
+    const result = parseChatRequest({
+      messages: [
+        { role: "user", text: " First ", extra: "dropped" },
+        { role: "assistant", text: " Reply " },
+        { role: "user", text: " Second " },
+      ],
+    });
+    expect(result).toEqual({
+      ok: true,
+      question: "Second",
+      messages: [
+        { role: "user", text: "First" },
+        { role: "assistant", text: "Reply" },
+        { role: "user", text: "Second" },
+      ],
     });
   });
 
   test("uses the last message of a longer conversation", () => {
-    expect(
-      parseChatRequest(conversation("First", "Some reply", "Second")),
-    ).toEqual({ ok: true, question: "Second" });
+    const result = parseChatRequest(
+      conversation("First", "Some reply", "Second"),
+    );
+    expect(result.ok && result.question).toBe("Second");
   });
 
   test.each([
@@ -89,10 +110,8 @@ describe("parseChatRequest", () => {
 
   test("accepts exactly 500 characters", () => {
     const question = "a".repeat(500);
-    expect(parseChatRequest(conversation(question))).toEqual({
-      ok: true,
-      question,
-    });
+    const result = parseChatRequest(conversation(question));
+    expect(result.ok && result.question).toBe(question);
   });
 
   test("rejects a last message over 500 characters as too_long", () => {
@@ -104,9 +123,7 @@ describe("parseChatRequest", () => {
 
   test("counts the length after trimming", () => {
     const question = `  ${"a".repeat(500)}  `;
-    expect(parseChatRequest(conversation(question))).toEqual({
-      ok: true,
-      question: "a".repeat(500),
-    });
+    const result = parseChatRequest(conversation(question));
+    expect(result.ok && result.question).toBe("a".repeat(500));
   });
 });
