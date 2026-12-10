@@ -58,11 +58,15 @@ describe("askClaude", () => {
     expect(constructed[0]).toMatchObject({ apiKey: "test-key-not-real" });
   });
 
-  test("keeps the SDK's default retries and timeout", async () => {
+  test("gives up after 20 seconds and retries once", async () => {
     claudeReplies([{ type: "text", text: "Hi" }]);
     await askClaude(MESSAGES, SYSTEM);
-    // Only the key: no maxRetries or timeout override.
-    expect(constructed[0]).toEqual({ apiKey: "test-key-not-real" });
+    // The SDK default is 10 minutes and 2 retries: far longer than a visitor waits.
+    expect(constructed[0]).toEqual({
+      apiKey: "test-key-not-real",
+      timeout: 20_000,
+      maxRetries: 1,
+    });
   });
 
   test("a timeout returns connection as the reason", async () => {
@@ -85,11 +89,23 @@ describe("askClaude", () => {
     });
   });
 
-  test("a reply cut by max_tokens still returns its text", async () => {
+  test("a reply cut by max_tokens still returns its text, and logs it", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     claudeReplies([{ type: "text", text: "Gal studies" }], "max_tokens");
     expect(await askClaude(MESSAGES, SYSTEM)).toEqual({
       ok: true,
       text: "Gal studies",
+    });
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0].join(" ")).toBe("Chat: reply hit max_tokens");
+    warn.mockRestore();
+  });
+
+  test("max_tokens with no text names max_tokens as the reason", async () => {
+    claudeReplies([{ type: "thinking", thinking: "" }], "max_tokens");
+    expect(await askClaude(MESSAGES, SYSTEM)).toEqual({
+      ok: false,
+      reason: "max_tokens",
     });
   });
 

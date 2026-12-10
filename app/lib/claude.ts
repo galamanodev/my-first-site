@@ -5,9 +5,13 @@ import type { ChatMessage } from "./chat";
 const MODEL = "claude-haiku-5-5";
 // Caps the cost of one answer and keeps it short (thinking counts too).
 const MAX_TOKENS = 1024;
+// The SDK waits up to 10 minutes and retries twice by default. A visitor
+// won't wait that long, and the server is billed while it waits.
+const TIMEOUT_MS = 20_000;
+const MAX_RETRIES = 1;
 
 // `reason` is for the server log only: a status code, "refusal", "empty",
-// "connection", "no_key" or "unknown". Never the question or the key.
+// "max_tokens", "connection", "no_key" or "unknown". Never the question or the key.
 export type ClaudeResult =
   { ok: true; text: string } | { ok: false; reason: string };
 
@@ -20,7 +24,11 @@ export async function askClaude(
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) return { ok: false, reason: "no_key" };
 
-  const client = new Anthropic({ apiKey });
+  const client = new Anthropic({
+    apiKey,
+    timeout: TIMEOUT_MS,
+    maxRetries: MAX_RETRIES,
+  });
   try {
     const response = await client.messages.create({
       model: MODEL,
@@ -39,10 +47,15 @@ export async function askClaude(
       .flatMap((block) => (block.type === "text" ? [block.text] : []))
       .join("")
       .trim();
-    if (!text) return { ok: false, reason: "empty" };
+    const hitLimit = response.stop_reason === "max_tokens";
+    if (!text) return { ok: false, reason: hitLimit ? "max_tokens" : "empty" };
+    // A cut-off reply is still sent, but the log shows whether MAX_TOKENS
+    // is too low.
+    if (hitLimit) console.warn("Chat: reply hit max_tokens");
     return { ok: true, text };
   } catch (error) {
-    // The SDK already retried where it helps; here we only name the failure.
+    // The SDK already retried once where it helps (a timeout is a connection
+    // error); here we only name the failure.
     if (error instanceof Anthropic.APIError) {
       return { ok: false, reason: String(error.status ?? "connection") };
     }
