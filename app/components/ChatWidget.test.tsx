@@ -345,7 +345,11 @@ describe("ChatWidget", () => {
     startSending("Hello");
     await screen.findByText(GENERIC_ERROR);
     expect(screen.queryByText("…")).toBeNull();
-    expect(messageTexts()).toEqual([WELCOME, "Hello", GENERIC_ERROR]);
+    expect(messageTexts()).toEqual([
+      WELCOME,
+      "Hello",
+      `Error: ${GENERIC_ERROR}`,
+    ]);
   });
 
   test("a network failure shows the generic error bubble", async () => {
@@ -354,7 +358,11 @@ describe("ChatWidget", () => {
     fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
     startSending("Hello");
     await screen.findByText(GENERIC_ERROR);
-    expect(messageTexts()).toEqual([WELCOME, "Hello", GENERIC_ERROR]);
+    expect(messageTexts()).toEqual([
+      WELCOME,
+      "Hello",
+      `Error: ${GENERIC_ERROR}`,
+    ]);
   });
 
   test("a 400 too_long answer shows the too-long message", async () => {
@@ -363,7 +371,11 @@ describe("ChatWidget", () => {
     serverAnswers(400, { error: "too_long" });
     startSending("Hello");
     await screen.findByText(TOO_LONG_ERROR);
-    expect(messageTexts()).toEqual([WELCOME, "Hello", TOO_LONG_ERROR]);
+    expect(messageTexts()).toEqual([
+      WELCOME,
+      "Hello",
+      `Error: ${TOO_LONG_ERROR}`,
+    ]);
   });
 
   test("a 200 answer without a reply shows the generic error", async () => {
@@ -376,7 +388,11 @@ describe("ChatWidget", () => {
     });
     startSending("Hello");
     await screen.findByText(GENERIC_ERROR);
-    expect(messageTexts()).toEqual([WELCOME, "Hello", GENERIC_ERROR]);
+    expect(messageTexts()).toEqual([
+      WELCOME,
+      "Hello",
+      `Error: ${GENERIC_ERROR}`,
+    ]);
   });
 
   test("a 400 invalid_request answer shows the generic error", async () => {
@@ -387,13 +403,23 @@ describe("ChatWidget", () => {
     await screen.findByText(GENERIC_ERROR);
   });
 
+  test("an error bubble starts with an Error: label for screen readers", async () => {
+    render(<ChatWidget />);
+    openChat();
+    serverAnswers(500, {});
+    startSending("Hello");
+    const bubble = (await screen.findByText(GENERIC_ERROR)).closest("li")!;
+    const label = bubble.querySelector(".sr-only");
+    expect(label?.textContent).toBe("Error: ");
+  });
+
   test("an error bubble is marked as an error", async () => {
     render(<ChatWidget />);
     openChat();
     serverAnswers(500, {});
     startSending("Hello");
     const bubble = await screen.findByText(GENERIC_ERROR);
-    expect(bubble.getAttribute("data-kind")).toBe("error");
+    expect(bubble.closest("li")?.getAttribute("data-kind")).toBe("error");
   });
 
   test("after an error, sending opens again", async () => {
@@ -539,7 +565,7 @@ describe("ChatWidget", () => {
     serverAnswers(500, {});
     startSending("Hello");
     const bubble = await screen.findByText(GENERIC_ERROR);
-    expect(bubble.className).toContain("bg-red-50");
+    expect(bubble.closest("li")?.className).toContain("bg-red-50");
     expect(screen.getByText("Hello").className).not.toContain("bg-red-50");
   });
 
@@ -606,7 +632,7 @@ describe("ChatWidget", () => {
   test("messages are in a log region, so screen readers announce new ones", () => {
     render(<ChatWidget />);
     openChat();
-    const log = screen.getByRole("log");
+    const log = screen.getByRole("log", { name: "Conversation" });
     expect(log.contains(screen.getByRole("list"))).toBe(true);
   });
 

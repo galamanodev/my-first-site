@@ -210,7 +210,11 @@ export default function ChatWidget() {
           </div>
 
           {/* role="log" makes screen readers announce new messages politely. */}
-          <div role="log" className="flex-1 overflow-y-auto p-4">
+          <div
+            role="log"
+            aria-label="Conversation"
+            className="flex-1 overflow-y-auto p-4"
+          >
             <ul className="flex flex-col gap-2">
               {messages.map((message) => (
                 <li
@@ -219,7 +223,15 @@ export default function ChatWidget() {
                   data-kind={message.kind}
                   className={`max-w-[80%] rounded-2xl px-3 py-2 break-words ${message.kind === "error" ? ERROR_BUBBLE_STYLE : BUBBLE_STYLES[message.role]}`}
                 >
-                  {message.text}
+                  {message.kind === "error" ? (
+                    <>
+                      {/* Error bubbles look different; say so to screen readers too. */}
+                      <span className="sr-only">Error: </span>
+                      <span>{message.text}</span>
+                    </>
+                  ) : (
+                    message.text
+                  )}
                 </li>
               ))}
               {isWaiting && (
