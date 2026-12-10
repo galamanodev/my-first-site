@@ -55,7 +55,7 @@ Spec: [spec.md](spec.md)
 
 - [x] /sdlc:spec: approved 2026-12-09 after 6 questions
 - [x] /sdlc:plan: 4 tasks
-- [x] /sdlc:build: tasks 1–2 of 4 done
+- [x] /sdlc:build: tasks 1–3 of 4 done
 - [ ] /sdlc:test
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
@@ -67,3 +67,6 @@ Spec: [spec.md](spec.md)
 - 2026-12-10 · task 2 RED · `npx vitest run app/components/ChatWidget.test.tsx` → 7 failed (expected: no "Message" textbox or "Send" button yet), 5 passed
 - 2026-12-10 · task 2 GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 4 files / 39 tests passed (7 new)
 - Task 2 decision (plan risk): scroll with `scrollIntoView` on an anchor below the list; tests stub it because jsdom lacks it.
+- 2026-12-10 · task 3 RED · `npx vitest run app/components/ChatWidget.test.tsx` → 5 failed (expected: no Escape handling, no reset, no focus), 13 passed ("Escape does nothing while closed" passes already: it guards against a listener left on while closed)
+- 2026-12-10 · task 3 GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 4 files / 45 tests passed (6 new)
+- Task 3 also moved the scroll anchor out of the `<ul>` into a `<div>` after it (Task 2 had left an empty `<li role="presentation">` inside the list).

@@ -49,7 +49,8 @@ export default function ChatWidget() {
     { role: "assistant", text: WELCOME_MESSAGE },
   ]);
   const [input, setInput] = useState("");
-  const listEndRef = useRef<HTMLLIElement>(null);
+  const listEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const trimmedInput = input.trim();
 
@@ -58,8 +59,23 @@ export default function ChatWidget() {
     listEndRef.current?.scrollIntoView({ block: "end" });
   }, [messages]);
 
+  // While open: focus the input, and let Escape close the chat.
+  // The listener is removed when the chat closes or the widget unmounts.
+  useEffect(() => {
+    if (!isOpen) return;
+    inputRef.current?.focus();
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") close();
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
+
+  // Every way of closing goes through here, so the conversation always resets.
   function close() {
     setIsOpen(false);
+    setMessages([{ role: "assistant", text: WELCOME_MESSAGE }]);
+    setInput("");
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -95,27 +111,30 @@ export default function ChatWidget() {
             </button>
           </div>
 
-          <ul className="flex flex-1 flex-col gap-2 overflow-y-auto p-4">
-            {messages.map((message, index) => (
-              <li
-                key={index}
-                className={
-                  message.role === "user"
-                    ? "max-w-[80%] self-end rounded-2xl bg-black px-3 py-2 break-words text-white dark:bg-white dark:text-black"
-                    : "max-w-[80%] self-start rounded-2xl bg-zinc-100 px-3 py-2 break-words text-black dark:bg-zinc-800 dark:text-zinc-50"
-                }
-              >
-                {message.text}
-              </li>
-            ))}
-            <li ref={listEndRef} aria-hidden="true" role="presentation" />
-          </ul>
+          <div className="flex-1 overflow-y-auto p-4">
+            <ul className="flex flex-col gap-2">
+              {messages.map((message, index) => (
+                <li
+                  key={index}
+                  className={
+                    message.role === "user"
+                      ? "max-w-[80%] self-end rounded-2xl bg-black px-3 py-2 break-words text-white dark:bg-white dark:text-black"
+                      : "max-w-[80%] self-start rounded-2xl bg-zinc-100 px-3 py-2 break-words text-black dark:bg-zinc-800 dark:text-zinc-50"
+                  }
+                >
+                  {message.text}
+                </li>
+              ))}
+            </ul>
+            <div ref={listEndRef} />
+          </div>
 
           <form
             onSubmit={handleSubmit}
             className="flex gap-2 border-t border-zinc-200 p-3 dark:border-zinc-800"
           >
             <input
+              ref={inputRef}
               type="text"
               aria-label="Message"
               placeholder="Ask something about Gal…"

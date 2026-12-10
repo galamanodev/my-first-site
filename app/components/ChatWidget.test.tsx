@@ -138,6 +138,72 @@ describe("ChatWidget", () => {
     expect(messageTexts()[1]).toBe("Hello there");
   });
 
+  test("Escape closes the chat", () => {
+    render(<ChatWidget />);
+    openChat();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("button", { name: "Open chat" })).toBeDefined();
+  });
+
+  test("Escape does nothing while closed", () => {
+    render(<ChatWidget />);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("button", { name: "Open chat" })).toBeDefined();
+  });
+
+  const closeWays: [string, () => void][] = [
+    [
+      "the X button",
+      () => {
+        const dialog = screen.getByRole("dialog");
+        fireEvent.click(
+          screen
+            .getAllByRole("button", { name: "Close chat" })
+            .find((button) => dialog.contains(button))!,
+        );
+      },
+    ],
+    [
+      "the floating button",
+      () => {
+        const dialog = screen.getByRole("dialog");
+        fireEvent.click(
+          screen
+            .getAllByRole("button", { name: "Close chat" })
+            .find((button) => !dialog.contains(button))!,
+        );
+      },
+    ],
+    ["Escape", () => fireEvent.keyDown(document, { key: "Escape" })],
+  ];
+
+  test.each(closeWays)(
+    "closing with %s resets the conversation",
+    (_, close) => {
+      render(<ChatWidget />);
+      openChat();
+      send("Hello");
+      type("half-written");
+      close();
+      openChat();
+      expect(messageTexts()).toEqual([WELCOME]);
+      const input = screen.getByRole("textbox", {
+        name: "Message",
+      }) as HTMLInputElement;
+      expect(input.value).toBe("");
+    },
+  );
+
+  test("the input is focused when the chat opens", () => {
+    render(<ChatWidget />);
+    openChat();
+    expect(document.activeElement).toBe(
+      screen.getByRole("textbox", { name: "Message" }),
+    );
+  });
+
   test("scrolls to the latest message", () => {
     render(<ChatWidget />);
     openChat();
