@@ -31,6 +31,7 @@ describe("buildSystemPrompt", () => {
 
   test.each([
     ["answer in the question's language", /language/i],
+    ["decline in the question's language too", /including when you decline/i],
     ["keep answers to 2–4 sentences", /2[–-]4 sentences/],
     ["talk about Gal in the third person", /third person/i],
     ["don't make things up", /never (invent|make up)/i],
