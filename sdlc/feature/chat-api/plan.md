@@ -63,9 +63,12 @@ Spec: [spec.md](spec.md)
 
 - [x] /sdlc:spec: approved 2026-12-10 after 7 questions
 - [x] /sdlc:plan: 4 tasks + checkpoint
-- [ ] /sdlc:build
+- [x] /sdlc:build: task 1 of 4 done
 - [ ] /sdlc:test
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
 
 ## Test evidence
+
+- 2026-12-10 · task 1 RED · `npx vitest run app/lib/chat.test.ts app/api/chat/route.test.ts` → 2 files failed: cannot resolve `./chat` / `./route` (expected, not written yet)
+- 2026-12-10 · task 1 GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 6 files / 78 tests passed (24 new: 20 in `chat.test.ts`, 4 in `route.test.ts`)

@@ -1,0 +1,87 @@
+import { describe, expect, test } from "vitest";
+import { MAX_MESSAGE_LENGTH, parseChatRequest } from "./chat";
+
+function conversation(...texts: string[]) {
+  // Alternates user / assistant, ending with the user's latest question.
+  return {
+    messages: texts.map((text, index) => ({
+      role: (texts.length - 1 - index) % 2 === 0 ? "user" : "assistant",
+      text,
+    })),
+  };
+}
+
+describe("parseChatRequest", () => {
+  test("accepts a valid conversation and returns the trimmed question", () => {
+    expect(parseChatRequest(conversation("  What did Gal study?  "))).toEqual({
+      ok: true,
+      question: "What did Gal study?",
+    });
+  });
+
+  test("uses the last message of a longer conversation", () => {
+    expect(
+      parseChatRequest(conversation("First", "Some reply", "Second")),
+    ).toEqual({ ok: true, question: "Second" });
+  });
+
+  test.each([
+    ["no body", undefined],
+    ["null", null],
+    ["a string", "hello"],
+    ["no messages", {}],
+    ["messages that isn't a list", { messages: "hi" }],
+    ["an empty list", { messages: [] }],
+    ["a message that isn't an object", { messages: ["hi"] }],
+    ["an unknown role", { messages: [{ role: "system", text: "hi" }] }],
+    ["a missing text", { messages: [{ role: "user" }] }],
+    ["a text that isn't a string", { messages: [{ role: "user", text: 5 }] }],
+    [
+      "a last message from the assistant",
+      { messages: [{ role: "assistant", text: "hi" }] },
+    ],
+    ["an empty last message", { messages: [{ role: "user", text: "" }] }],
+    ["a whitespace-only last message", conversation("   ")],
+    [
+      "an invalid earlier message",
+      {
+        messages: [
+          { role: "assistant", text: 1 },
+          { role: "user", text: "hi" },
+        ],
+      },
+    ],
+  ])("rejects %s as invalid_request", (_, body) => {
+    expect(parseChatRequest(body)).toEqual({
+      ok: false,
+      error: "invalid_request",
+    });
+  });
+
+  test("the limit is 500 characters", () => {
+    expect(MAX_MESSAGE_LENGTH).toBe(500);
+  });
+
+  test("accepts exactly 500 characters", () => {
+    const question = "a".repeat(500);
+    expect(parseChatRequest(conversation(question))).toEqual({
+      ok: true,
+      question,
+    });
+  });
+
+  test("rejects a last message over 500 characters as too_long", () => {
+    expect(parseChatRequest(conversation("a".repeat(501)))).toEqual({
+      ok: false,
+      error: "too_long",
+    });
+  });
+
+  test("counts the length after trimming", () => {
+    const question = `  ${"a".repeat(500)}  `;
+    expect(parseChatRequest(conversation(question))).toEqual({
+      ok: true,
+      question: "a".repeat(500),
+    });
+  });
+});
