@@ -84,8 +84,10 @@ export default function ChatWidget() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!trimmedInput) return;
-    setMessages([
-      ...messages,
+    // Build on the latest list (prev), not the one from this render:
+    // once the reply comes from the server (PR 3), messages may change meanwhile.
+    setMessages((prev) => [
+      ...prev,
       { role: "user", text: trimmedInput },
       { role: "assistant", text: FIXED_REPLY },
     ]);
