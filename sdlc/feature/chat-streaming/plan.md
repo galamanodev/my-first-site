@@ -69,7 +69,7 @@ Spec: [spec.md](spec.md)
 - [x] /sdlc:spec: approved 2026-12-11 after 4 questions
 - [x] /sdlc:plan: 4 tasks + checkpoint
 - [x] /sdlc:build: all 4 tasks done
-- [ ] /sdlc:test
+- [x] /sdlc:test: 16 criteria + 12 decisions mapped; 4 gaps closed (5 tests + JSON checks on 11 rows), 3 manual with evidence
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
 
@@ -87,3 +87,5 @@ Spec: [spec.md](spec.md)
 - 2026-12-11 · checkpoint (local) · real key, `npm run dev`, 2 questions to Claude Haiku 5.5 read with a Node stream reader → both 200 `text/plain`: projects 38 pieces, first after 1.0s, done 1.8s, a Markdown list with bold; contact 28 pieces, first after 0.6s. Bug: links came as bare URLs, which react-markdown doesn't make clickable
 - 2026-12-11 · link rule RED/GREEN · new rule test "write links as Markdown links, never bare URLs" failed → rule added to the prompt → pass; `npm run check` → lint clean, typecheck ok, prettier ok, 9 files / 190 tests passed. Real re-ask of the contact question → `[GitHub](https://github.com/…)` and `[LinkedIn](…)` as a list; dev server stopped
 - 2026-12-11 · checkpoint (Preview) · push of `c394ab5` → Vercel build success; Gal checked on the Preview by hand → words appear gradually (Vercel streams, no buffering), a bulleted list with bold, GitHub/LinkedIn links open in a new tab, closing mid-reply and reopening shows only the welcome. Checkpoint done
+- 2026-12-11 · /sdlc:test gap pass · test-engineer mapped every criterion and decision; 4 gaps closed: a visitor who leaves while Claude's stream fails is not logged (the disconnect path through `request.signal`); half-finished Markdown shown as it is, then bold; a broken stream's bubble ends `aria-busy="false"`; every pre-Claude 400 and every 502 checked as JSON with the right error (+ the assistant-first row). Mutation check: the `!visitor.aborted` guard replaced with `true` → "a visitor who leaves while Claude's stream fails gets no log line" failed; code restored, `git diff` clean
+- 2026-12-11 · /sdlc:test GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 9 files / 194 tests passed

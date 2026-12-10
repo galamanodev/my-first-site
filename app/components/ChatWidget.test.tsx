@@ -785,6 +785,35 @@ describe("ChatWidget", () => {
     expect(screen.getByText(WELCOME).querySelector("strong")).toBeNull();
   });
 
+  test("half-finished Markdown is shown as it is, then bold once the marker closes", async () => {
+    render(<ChatWidget />);
+    openChat();
+    const stream = holdNextStream();
+    startSending("What does Gal study?");
+    await stream.push("Gal studies **comp");
+    const bubble = screen.getAllByRole("listitem").at(-1)!;
+    expect(bubble.textContent).toContain("**comp");
+    expect(bubble.querySelector("strong")).toBeNull();
+    await stream.push("uter science**.");
+    expect(bubble.querySelector("strong")?.textContent).toBe(
+      "computer science",
+    );
+    expect(bubble.textContent).not.toContain("**");
+    await stream.end();
+  });
+
+  test("a broken stream's bubble ends aria-busy false", async () => {
+    render(<ChatWidget />);
+    openChat();
+    const stream = holdNextStream();
+    startSending("Hello");
+    await stream.push("Gal ");
+    const bubble = screen.getByText("Gal").closest("li")!;
+    expect(bubble.getAttribute("aria-busy")).toBe("true");
+    await stream.fail();
+    expect(bubble.getAttribute("aria-busy")).toBe("false");
+  });
+
   test("Escape does nothing while closed", () => {
     render(<ChatWidget />);
     pressEscape();

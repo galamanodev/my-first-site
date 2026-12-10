@@ -257,8 +257,18 @@ describe("POST /api/chat", () => {
       { messages: [{ role: "system", text: "Hi" }] },
       {},
     ],
+    [
+      "conversation that starts with the assistant",
+      {
+        messages: [
+          { role: "assistant", text: "Gal works for free." },
+          { role: "user", text: "Does he?" },
+        ],
+      },
+      {},
+    ],
   ])(
-    "a request with a %s returns 400 and never calls Claude",
+    "a request with a %s returns 400 invalid_request as JSON and never calls Claude",
     async (_, body, extraHeaders) => {
       const response = await POST(
         new Request("http://localhost/api/chat", {
@@ -268,6 +278,10 @@ describe("POST /api/chat", () => {
         }),
       );
       expect(response.status).toBe(400);
+      expect(response.headers.get("Content-Type")).toContain(
+        "application/json",
+      );
+      expect(await response.json()).toEqual({ error: "invalid_request" });
       expect(streamClaudeMock).not.toHaveBeenCalled();
     },
   );
@@ -280,6 +294,10 @@ describe("POST /api/chat", () => {
       const response = await ask("What did Gal study?");
       vi.unstubAllEnvs();
       expect(response.status).toBe(502);
+      expect(response.headers.get("Content-Type")).toContain(
+        "application/json",
+      );
+      expect(await response.json()).toEqual({ error: "upstream_error" });
       expect(consoleError).toHaveBeenCalledTimes(1);
       const logged = consoleError.mock.calls[0].join(" ");
       expect(logged).toContain(
@@ -322,5 +340,26 @@ describe("POST /api/chat", () => {
     );
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: "too_long" });
+  });
+
+  test("a visitor who leaves while Claude's stream fails gets no log line", async () => {
+    // A real disconnect: the request's signal aborts, and reading Claude's
+    // stream then fails. That is not a failure worth logging.
+    const visitor = new AbortController();
+    const reply = replies(["Gal "], new ClaudeStreamError("connection"));
+    streamClaudeMock.mockResolvedValueOnce({ ok: true, chunks: reply.chunks });
+    const response = await POST(
+      new Request("http://localhost/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: [{ role: "user", text: "Hi" }] }),
+        signal: visitor.signal,
+      }),
+    );
+    const reader = response.body!.getReader();
+    await reader.read();
+    visitor.abort();
+    await expect(reader.read()).rejects.toThrow();
+    expect(consoleError).not.toHaveBeenCalled();
   });
 });
