@@ -117,6 +117,77 @@ describe("POST /api/chat", () => {
     expect(askClaudeMock).not.toHaveBeenCalled();
   });
 
+  const tooLongHistory = Array.from({ length: 100 }, () => ({
+    role: "user",
+    text: "a".repeat(400),
+  }));
+  test.each([
+    ["body over 32,000 characters", { messages: tooLongHistory }, {}],
+    [
+      "Content-Length over the limit",
+      { messages: [{ role: "user", text: "Hi" }] },
+      { "Content-Length": "999999" },
+    ],
+    [
+      "earlier visitor message over 500 characters",
+      {
+        messages: [
+          { role: "user", text: "a".repeat(501) },
+          { role: "assistant", text: "Hi" },
+          { role: "user", text: "Hello" },
+        ],
+      },
+      {},
+    ],
+    [
+      "assistant message over 2,000 characters",
+      {
+        messages: [
+          { role: "user", text: "Hi" },
+          { role: "assistant", text: "a".repeat(2001) },
+          { role: "user", text: "Hello" },
+        ],
+      },
+      {},
+    ],
+    [
+      "message with an unknown role",
+      { messages: [{ role: "system", text: "Hi" }] },
+      {},
+    ],
+  ])(
+    "a request with a %s returns 400 and never calls Claude",
+    async (_, body, extraHeaders) => {
+      const response = await POST(
+        new Request("http://localhost/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...extraHeaders },
+          body: JSON.stringify(body),
+        }),
+      );
+      expect(response.status).toBe(400);
+      expect(askClaudeMock).not.toHaveBeenCalled();
+    },
+  );
+
+  test.each(["refusal", "empty", "connection", "unknown", "no_key"])(
+    "a %s failure logs one line with no key and no question",
+    async (reason) => {
+      vi.stubEnv("ANTHROPIC_API_KEY", "sk-ant-marker-must-not-leak");
+      askClaudeMock.mockResolvedValueOnce({ ok: false, reason });
+      const response = await ask("What did Gal study?");
+      vi.unstubAllEnvs();
+      expect(response.status).toBe(502);
+      expect(consoleError).toHaveBeenCalledTimes(1);
+      const logged = consoleError.mock.calls[0].join(" ");
+      expect(logged).toContain(
+        reason === "no_key" ? "ANTHROPIC_API_KEY is not set" : reason,
+      );
+      expect(logged).not.toContain("sk-ant-marker-must-not-leak");
+      expect(logged).not.toContain("What did Gal study?");
+    },
+  );
+
   test("returns 400 invalid_request for a body that isn't JSON", async () => {
     const response = await POST(chatRequest("not json"));
     expect(response.status).toBe(400);

@@ -62,7 +62,7 @@ Spec: [spec.md](spec.md)
 - [x] /sdlc:spec: approved 2026-12-10 after 6 questions (model chosen before)
 - [x] /sdlc:plan: 4 tasks + checkpoint
 - [x] /sdlc:build: all 4 tasks done
-- [ ] /sdlc:test
+- [x] /sdlc:test: 14 criteria + 14 decisions mapped; 6 gaps closed (17 tests), 4 manual with evidence
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
 
@@ -83,3 +83,5 @@ Spec: [spec.md](spec.md)
 - 2026-12-11 · language fix RED · new rule test "decline in the question's language too" → 1 failed (expected)
 - 2026-12-11 · language fix GREEN · language rule now covers declining and redirecting, and the off-topic rule says the reply follows the question's language; `npm run check` → lint clean, typecheck ok, prettier ok, 8 files / 147 tests passed. Real re-ask of the pasta question → declined in Hebrew; dev server stopped
 - 2026-12-11 · checkpoint (Preview) · `ANTHROPIC_API_KEY` set in Vercel (Secret, Production + Preview), push of `d81b338` → Vercel build success; Gal checked the chat on the Preview by hand → real answers about Gal (so `about-me.md` reached the server), Hebrew and English, off-topic declined. Checkpoint done
+- 2026-12-11 · /sdlc:test gap pass · test-engineer mapped every criterion and decision; 6 gaps closed: every 400 case never calls Claude (5 cases), failure logs hold no key and no question (5 reasons), timeout → `connection`, client built with the key only (default retries/timeout), two visitor messages in a row accepted, 4 more prompt rules. Mutation check: `maxRetries: 0` in `claude.ts` → "keeps the SDK's default retries and timeout" failed; code restored, `git diff` clean
+- 2026-12-11 · /sdlc:test GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 8 files / 164 tests passed

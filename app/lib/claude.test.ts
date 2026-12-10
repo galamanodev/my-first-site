@@ -1,5 +1,5 @@
 // @vitest-environment node
-import Anthropic from "@anthropic-ai/sdk";
+import Anthropic, { APIConnectionTimeoutError } from "@anthropic-ai/sdk";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { askClaude } from "./claude";
 
@@ -56,6 +56,21 @@ describe("askClaude", () => {
     claudeReplies([{ type: "text", text: "Hi" }]);
     await askClaude(MESSAGES, SYSTEM);
     expect(constructed[0]).toMatchObject({ apiKey: "test-key-not-real" });
+  });
+
+  test("keeps the SDK's default retries and timeout", async () => {
+    claudeReplies([{ type: "text", text: "Hi" }]);
+    await askClaude(MESSAGES, SYSTEM);
+    // Only the key: no maxRetries or timeout override.
+    expect(constructed[0]).toEqual({ apiKey: "test-key-not-real" });
+  });
+
+  test("a timeout returns connection as the reason", async () => {
+    create.mockRejectedValueOnce(new APIConnectionTimeoutError());
+    expect(await askClaude(MESSAGES, SYSTEM)).toEqual({
+      ok: false,
+      reason: "connection",
+    });
   });
 
   test("returns the text, joining text blocks and skipping thinking", async () => {

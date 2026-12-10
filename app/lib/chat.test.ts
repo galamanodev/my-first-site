@@ -45,6 +45,25 @@ describe("parseChatRequest", () => {
     });
   });
 
+  test("accepts two visitor messages in a row (after an error bubble)", () => {
+    // Error bubbles are never sent, so the visitor's next question follows
+    // their previous one. Turns must not be forced to alternate.
+    const result = parseChatRequest({
+      messages: [
+        { role: "user", text: "Hi" },
+        { role: "user", text: "Hello?" },
+      ],
+    });
+    expect(result).toEqual({
+      ok: true,
+      question: "Hello?",
+      messages: [
+        { role: "user", text: "Hi" },
+        { role: "user", text: "Hello?" },
+      ],
+    });
+  });
+
   test("uses the last message of a longer conversation", () => {
     const result = parseChatRequest(
       conversation("First", "Some reply", "Second"),

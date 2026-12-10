@@ -34,6 +34,13 @@ describe("buildSystemPrompt", () => {
     ["decline in the question's language too", /including when you decline/i],
     ["keep answers to 2–4 sentences", /2[–-]4 sentences/],
     ["talk about Gal in the third person", /third person/i],
+    ["a short list is fine for open questions", /short list/i],
+    ["be professional and friendly", /professional and friendly/i],
+    ["no praise that isn't in the information", /praise/i],
+    [
+      "trust <about_gal> over earlier turns",
+      /contradicts it, trust <about_gal>/i,
+    ],
     ["don't make things up", /never (invent|make up)/i],
     [
       "say it doesn't have the information",
