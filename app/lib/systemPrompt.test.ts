@@ -1,7 +1,15 @@
 // @vitest-environment node
 // Reads a real file from disk, so use Node instead of the browser-like jsdom.
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { buildSystemPrompt, loadAboutMe } from "./systemPrompt";
+
+// readFile is the real one, wrapped in a mock so one test can make it fail.
+const { readFileMock } = vi.hoisted(() => ({ readFileMock: vi.fn() }));
+vi.mock("node:fs/promises", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("node:fs/promises")>();
+  readFileMock.mockImplementation(actual.readFile);
+  return { ...actual, readFile: readFileMock };
+});
 
 const ABOUT = `<!--
   Notes for Gal only: do not send these to the model.
@@ -65,5 +73,13 @@ describe("loadAboutMe", () => {
     expect(about.length).toBeGreaterThan(100);
     // The real file starts with a comment for Gal; buildSystemPrompt removes it.
     expect(buildSystemPrompt(about)).not.toContain("<!--");
+  });
+
+  test("a failed read is not cached: the next request reads the file again", async () => {
+    vi.resetModules(); // a fresh module, with an empty cache
+    const fresh = await import("./systemPrompt");
+    readFileMock.mockRejectedValueOnce(new Error("ENOENT"));
+    await expect(fresh.loadAboutMe()).rejects.toThrow("ENOENT");
+    expect((await fresh.loadAboutMe()).length).toBeGreaterThan(100);
   });
 });

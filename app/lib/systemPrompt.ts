@@ -38,6 +38,10 @@ export function loadAboutMe(): Promise<string> {
   aboutMeCache ??= readFile(
     path.join(process.cwd(), "content", "about-me.md"),
     "utf8",
-  );
+  ).catch((error: unknown) => {
+    // Don't keep a failure: the next request tries to read the file again.
+    aboutMeCache = undefined;
+    throw error;
+  });
   return aboutMeCache;
 }

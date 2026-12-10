@@ -2,11 +2,20 @@
 // Server code: use Node's own Request/Response instead of the browser-like jsdom.
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { askClaude } from "../../lib/claude";
+import { loadAboutMe } from "../../lib/systemPrompt";
 import { POST } from "./route";
 
 // Claude is never called for real: askClaude is a mock that answers by default.
 vi.mock("../../lib/claude", () => ({ askClaude: vi.fn() }));
 const askClaudeMock = vi.mocked(askClaude);
+
+// The real about-me.md is read, but one test can make the read fail.
+vi.mock("../../lib/systemPrompt", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("../../lib/systemPrompt")>();
+  return { ...actual, loadAboutMe: vi.fn(actual.loadAboutMe) };
+});
+const loadAboutMeMock = vi.mocked(loadAboutMe);
 
 let consoleError: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
@@ -89,6 +98,18 @@ describe("POST /api/chat", () => {
     const logged = consoleError.mock.calls[0].join(" ");
     expect(logged).toContain("429");
     expect(logged).not.toContain("What did Gal study?");
+  });
+
+  test("an unreadable about-me.md returns 502 and never calls Claude", async () => {
+    loadAboutMeMock.mockRejectedValueOnce(new Error("ENOENT"));
+    const response = await ask("What did Gal study?");
+    expect(response.status).toBe(502);
+    expect(await response.json()).toEqual({ error: "upstream_error" });
+    expect(askClaudeMock).not.toHaveBeenCalled();
+    expect(consoleError).toHaveBeenCalledTimes(1);
+    expect(consoleError.mock.calls[0].join(" ")).toContain(
+      "Chat: about-me.md could not be read",
+    );
   });
 
   test("a missing key logs ANTHROPIC_API_KEY is not set", async () => {

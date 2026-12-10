@@ -41,7 +41,15 @@ export async function POST(request: Request) {
     return answer({ error: result.error }, 400);
   }
 
-  const system = buildSystemPrompt(await loadAboutMe());
+  let aboutMe: string;
+  try {
+    aboutMe = await loadAboutMe();
+  } catch {
+    console.error("Chat: about-me.md could not be read");
+    return answer({ error: "upstream_error" }, 502);
+  }
+
+  const system = buildSystemPrompt(aboutMe);
   const claude = await askClaude(result.messages, system);
   if (!claude.ok) {
     // Only the kind of failure goes to the log: never the question or the key.
