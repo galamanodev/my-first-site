@@ -20,7 +20,7 @@ function openChat() {
 }
 
 function type(value: string) {
-  fireEvent.change(screen.getByRole("textbox", { name: "Message" }), {
+  fireEvent.change(messageInput(), {
     target: { value },
   });
 }
@@ -33,6 +33,31 @@ function send(value: string) {
 function messageTexts() {
   return screen.getAllByRole("listitem").map((item) => item.textContent);
 }
+
+function messageInput() {
+  return screen.getByRole("textbox", { name: "Message" }) as HTMLInputElement;
+}
+
+// While open there are two "Close chat" buttons: the X inside the panel
+// and the floating button outside it.
+function closeButtons() {
+  const dialog = screen.getByRole("dialog");
+  const buttons = screen.getAllByRole("button", { name: "Close chat" });
+  return {
+    inside: buttons.filter((button) => dialog.contains(button)),
+    outside: buttons.filter((button) => !dialog.contains(button)),
+  };
+}
+
+function pressEscape() {
+  fireEvent.keyDown(document, { key: "Escape" });
+}
+
+const closeWays: [string, () => void][] = [
+  ["the X button", () => fireEvent.click(closeButtons().inside[0])],
+  ["the floating button", () => fireEvent.click(closeButtons().outside[0])],
+  ["Escape", pressEscape],
+];
 
 describe("ChatWidget", () => {
   test("starts closed with an Open chat button", () => {
@@ -55,11 +80,9 @@ describe("ChatWidget", () => {
     render(<ChatWidget />);
     openChat();
     expect(screen.queryByRole("button", { name: "Open chat" })).toBeNull();
-    const closeButtons = screen.getAllByRole("button", { name: "Close chat" });
-    const dialog = screen.getByRole("dialog");
-    // One is the X inside the panel, the other is the floating button outside it.
-    expect(closeButtons.filter((b) => dialog.contains(b))).toHaveLength(1);
-    expect(closeButtons.filter((b) => !dialog.contains(b))).toHaveLength(1);
+    const { inside, outside } = closeButtons();
+    expect(inside).toHaveLength(1);
+    expect(outside).toHaveLength(1);
   });
 
   test("the floating button says whether the chat is open, and which panel it controls", () => {
@@ -73,26 +96,12 @@ describe("ChatWidget", () => {
     );
   });
 
-  test("closes with the X button", () => {
+  test.each(closeWays)("closes with %s", (_, close) => {
     render(<ChatWidget />);
     openChat();
-    const dialog = screen.getByRole("dialog");
-    const closeInDialog = Array.from(dialog.querySelectorAll("button")).find(
-      (button) => button.getAttribute("aria-label") === "Close chat",
-    );
-    fireEvent.click(closeInDialog!);
+    close();
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByRole("button", { name: "Open chat" })).toBeDefined();
-  });
-
-  test("closes when clicking the floating button again", () => {
-    render(<ChatWidget />);
-    openChat();
-    const floating = screen
-      .getAllByRole("button", { name: "Close chat" })
-      .find((button) => !screen.getByRole("dialog").contains(button));
-    fireEvent.click(floating!);
-    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   test("sending a message shows it and the fixed reply", () => {
@@ -107,7 +116,7 @@ describe("ChatWidget", () => {
     openChat();
     type("Hello");
     // Pressing Enter in a form's text field submits the form.
-    fireEvent.submit(screen.getByRole("textbox", { name: "Message" }));
+    fireEvent.submit(messageInput());
     expect(messageTexts()).toEqual([WELCOME, "Hello", REPLY]);
   });
 
@@ -115,9 +124,7 @@ describe("ChatWidget", () => {
     render(<ChatWidget />);
     openChat();
     send("Hello");
-    const input = screen.getByRole("textbox", {
-      name: "Message",
-    }) as HTMLInputElement;
+    const input = messageInput();
     expect(input.value).toBe("");
   });
 
@@ -138,7 +145,7 @@ describe("ChatWidget", () => {
     expect(sendButton.disabled).toBe(true);
     type("   ");
     expect(sendButton.disabled).toBe(true);
-    fireEvent.submit(screen.getByRole("textbox", { name: "Message" }));
+    fireEvent.submit(messageInput());
     expect(messageTexts()).toEqual([WELCOME]);
     type("Hi");
     expect(sendButton.disabled).toBe(false);
@@ -151,46 +158,12 @@ describe("ChatWidget", () => {
     expect(messageTexts()[1]).toBe("Hello there");
   });
 
-  test("Escape closes the chat", () => {
-    render(<ChatWidget />);
-    openChat();
-    fireEvent.keyDown(document, { key: "Escape" });
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByRole("button", { name: "Open chat" })).toBeDefined();
-  });
-
   test("Escape does nothing while closed", () => {
     render(<ChatWidget />);
-    fireEvent.keyDown(document, { key: "Escape" });
+    pressEscape();
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByRole("button", { name: "Open chat" })).toBeDefined();
   });
-
-  const closeWays: [string, () => void][] = [
-    [
-      "the X button",
-      () => {
-        const dialog = screen.getByRole("dialog");
-        fireEvent.click(
-          screen
-            .getAllByRole("button", { name: "Close chat" })
-            .find((button) => dialog.contains(button))!,
-        );
-      },
-    ],
-    [
-      "the floating button",
-      () => {
-        const dialog = screen.getByRole("dialog");
-        fireEvent.click(
-          screen
-            .getAllByRole("button", { name: "Close chat" })
-            .find((button) => !dialog.contains(button))!,
-        );
-      },
-    ],
-    ["Escape", () => fireEvent.keyDown(document, { key: "Escape" })],
-  ];
 
   test.each(closeWays)(
     "closing with %s resets the conversation",
@@ -202,9 +175,7 @@ describe("ChatWidget", () => {
       close();
       openChat();
       expect(messageTexts()).toEqual([WELCOME]);
-      const input = screen.getByRole("textbox", {
-        name: "Message",
-      }) as HTMLInputElement;
+      const input = messageInput();
       expect(input.value).toBe("");
     },
   );
@@ -212,9 +183,7 @@ describe("ChatWidget", () => {
   test("the input is focused when the chat opens", () => {
     render(<ChatWidget />);
     openChat();
-    expect(document.activeElement).toBe(
-      screen.getByRole("textbox", { name: "Message" }),
-    );
+    expect(document.activeElement).toBe(messageInput());
   });
 
   test("scrolls to the latest message", () => {
@@ -268,18 +237,16 @@ describe("ChatWidget", () => {
   test("the input is focused again after closing and reopening", () => {
     render(<ChatWidget />);
     openChat();
-    fireEvent.keyDown(document, { key: "Escape" });
+    pressEscape();
     openChat();
-    expect(document.activeElement).toBe(
-      screen.getByRole("textbox", { name: "Message" }),
-    );
+    expect(document.activeElement).toBe(messageInput());
   });
 
   test("Escape again after closing keeps the chat closed", () => {
     render(<ChatWidget />);
     openChat();
-    fireEvent.keyDown(document, { key: "Escape" });
-    fireEvent.keyDown(document, { key: "Escape" });
+    pressEscape();
+    pressEscape();
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByRole("button", { name: "Open chat" })).toBeDefined();
   });
