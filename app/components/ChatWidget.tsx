@@ -90,6 +90,12 @@ async function askServer(
   signal: AbortSignal,
 ): Promise<Message> {
   const id = crypto.randomUUID();
+  const errorBubble = (text: string): Message => ({
+    id,
+    role: "assistant",
+    text,
+    kind: "error",
+  });
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
@@ -102,10 +108,9 @@ async function askServer(
       return { id, role: "assistant", text: data.reply };
     }
     const tooLong = "error" in data && data.error === "too_long";
-    const text = tooLong ? TOO_LONG_ERROR : GENERIC_ERROR;
-    return { id, role: "assistant", text, kind: "error" };
+    return errorBubble(tooLong ? TOO_LONG_ERROR : GENERIC_ERROR);
   } catch {
-    return { id, role: "assistant", text: GENERIC_ERROR, kind: "error" };
+    return errorBubble(GENERIC_ERROR);
   }
 }
 
