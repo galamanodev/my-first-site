@@ -51,6 +51,7 @@ export default function ChatWidget() {
   const [input, setInput] = useState("");
   const listEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   const trimmedInput = input.trim();
 
@@ -76,6 +77,8 @@ export default function ChatWidget() {
     setIsOpen(false);
     setMessages([{ role: "assistant", text: WELCOME_MESSAGE }]);
     setInput("");
+    // The panel is about to disappear, so give focus back to the button that opens it.
+    toggleRef.current?.focus();
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -156,6 +159,7 @@ export default function ChatWidget() {
 
       <button
         type="button"
+        ref={toggleRef}
         aria-label={isOpen ? "Close chat" : "Open chat"}
         onClick={() => (isOpen ? close() : setIsOpen(true))}
         className="flex h-14 w-14 items-center justify-center rounded-full bg-black text-white shadow-lg hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200"

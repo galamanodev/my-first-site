@@ -235,6 +235,18 @@ describe("ChatWidget", () => {
     expect(messageTexts()).toEqual([WELCOME, long, REPLY]);
   });
 
+  test.each(closeWays)(
+    "closing with %s moves focus back to the floating button",
+    (_, close) => {
+      render(<ChatWidget />);
+      openChat();
+      close();
+      expect(document.activeElement).toBe(
+        screen.getByRole("button", { name: "Open chat" }),
+      );
+    },
+  );
+
   test("the input is focused again after closing and reopening", () => {
     render(<ChatWidget />);
     openChat();
