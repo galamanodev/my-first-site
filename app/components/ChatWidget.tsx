@@ -1,0 +1,186 @@
+"use client";
+
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+
+const WELCOME_MESSAGE =
+  "Hi! I'm Gal's assistant. Ask me about his studies, skills, projects or experience.";
+// Temporary: replaced by a real answer from /api/chat in PR 3–4.
+const FIXED_REPLY =
+  "Thanks for your message! I'm not connected to AI yet — real answers about Gal are coming soon.";
+
+type Message = { role: "user" | "assistant"; text: string };
+
+// A new or reset conversation starts with just the welcome message.
+const INITIAL_MESSAGES: Message[] = [
+  { role: "assistant", text: WELCOME_MESSAGE },
+];
+
+// Visitor bubbles sit on the right in black; assistant bubbles on the left in grey.
+const BUBBLE_STYLES: Record<Message["role"], string> = {
+  user: "self-end bg-black text-white dark:bg-white dark:text-black",
+  assistant:
+    "self-start bg-zinc-100 text-black dark:bg-zinc-800 dark:text-zinc-50",
+};
+
+function ChatIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-6 w-6"
+    >
+      <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />
+    </svg>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      className="h-5 w-5"
+    >
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  );
+}
+
+export default function ChatWidget() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [messages, setMessages] = useState(INITIAL_MESSAGES);
+  const [input, setInput] = useState("");
+  const listEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const dialogId = useId();
+
+  const trimmedInput = input.trim();
+
+  // Keep the newest message in view whenever one is added.
+  useEffect(() => {
+    listEndRef.current?.scrollIntoView({ block: "end" });
+  }, [messages]);
+
+  // Every way of closing goes through here, so the conversation always resets.
+  // It only calls state setters and focuses a ref, which never change between
+  // renders, so the Escape effect below can safely call it without listing it.
+  function close() {
+    setIsOpen(false);
+    setMessages(INITIAL_MESSAGES);
+    setInput("");
+    // The panel is about to disappear, so give focus back to the button that opens it.
+    toggleRef.current?.focus();
+  }
+
+  // While open: focus the input, and let Escape close the chat.
+  // The listener is removed when the chat closes or the widget unmounts.
+  useEffect(() => {
+    if (!isOpen) return;
+    inputRef.current?.focus();
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") close();
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!trimmedInput) return;
+    // Build on the latest list (prev), not the one from this render:
+    // once the reply comes from the server (PR 3), messages may change meanwhile.
+    setMessages((prev) => [
+      ...prev,
+      { role: "user", text: trimmedInput },
+      { role: "assistant", text: FIXED_REPLY },
+    ]);
+    setInput("");
+  }
+
+  return (
+    <div className="fixed right-4 bottom-4 z-50 flex flex-col items-end gap-3">
+      {isOpen && (
+        <div
+          id={dialogId}
+          role="dialog"
+          aria-label="Chat with Gal's assistant"
+          className="flex w-[85vw] h-[50dvh] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xl sm:w-[380px] sm:h-[500px] dark:border-zinc-800 dark:bg-zinc-950"
+        >
+          <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
+            <h2 className="font-semibold text-black dark:text-zinc-50">
+              Ask about Gal
+            </h2>
+            <button
+              type="button"
+              aria-label="Close chat"
+              onClick={close}
+              className="rounded-full p-1 text-zinc-500 hover:bg-zinc-100 hover:text-black dark:hover:bg-zinc-800 dark:hover:text-white"
+            >
+              <CloseIcon />
+            </button>
+          </div>
+
+          {/* role="log" makes screen readers announce new messages politely. */}
+          <div role="log" className="flex-1 overflow-y-auto p-4">
+            <ul className="flex flex-col gap-2">
+              {messages.map((message, index) => (
+                <li
+                  key={index}
+                  data-role={message.role}
+                  className={`max-w-[80%] rounded-2xl px-3 py-2 break-words ${BUBBLE_STYLES[message.role]}`}
+                >
+                  {message.text}
+                </li>
+              ))}
+            </ul>
+            <div ref={listEndRef} />
+          </div>
+
+          <form
+            onSubmit={handleSubmit}
+            className="flex gap-2 border-t border-zinc-200 p-3 dark:border-zinc-800"
+          >
+            <input
+              ref={inputRef}
+              type="text"
+              aria-label="Message"
+              placeholder="Ask something about Gal…"
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              className="min-w-0 flex-1 rounded-full border border-zinc-300 px-4 py-2 text-black outline-none focus:border-black dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50 dark:focus:border-white"
+            />
+            <button
+              type="submit"
+              disabled={!trimmedInput}
+              className="rounded-full bg-black px-4 py-2 font-medium text-white hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-black dark:hover:bg-zinc-200"
+            >
+              Send
+            </button>
+          </form>
+        </div>
+      )}
+
+      <button
+        type="button"
+        ref={toggleRef}
+        aria-label={isOpen ? "Close chat" : "Open chat"}
+        aria-expanded={isOpen}
+        aria-controls={isOpen ? dialogId : undefined}
+        onClick={() => (isOpen ? close() : setIsOpen(true))}
+        className="flex h-14 w-14 items-center justify-center rounded-full bg-black text-white shadow-lg hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200"
+      >
+        <ChatIcon />
+      </button>
+    </div>
+  );
+}
