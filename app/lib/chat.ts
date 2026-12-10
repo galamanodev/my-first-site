@@ -1,0 +1,69 @@
+// Shared by the server (/api/chat) and the chat window's input field,
+// so the limit can never differ between them.
+export const MAX_MESSAGE_LENGTH = 500;
+// Limits for the rest of the request, so nobody can send a huge "history"
+// (from PR 4 every character of it is sent to Claude and paid for).
+export const MAX_REPLY_LENGTH = 2000;
+export const MAX_BODY_LENGTH = 32000;
+
+export type ChatRole = "user" | "assistant";
+export type ChatMessage = { role: ChatRole; text: string };
+export type ChatError = "invalid_request" | "too_long";
+
+// What /api/chat answers: a reply (200) or an error code (400).
+export type ChatResponse = { reply: string } | { error: ChatError };
+
+export type ParseResult =
+  | { ok: true; question: string; messages: ChatMessage[] }
+  | { ok: false; error: ChatError };
+
+function isChatMessage(value: unknown): value is ChatMessage {
+  if (typeof value !== "object" || value === null) return false;
+  const { role, text } = value as Record<string, unknown>;
+  return (role === "user" || role === "assistant") && typeof text === "string";
+}
+
+function fitsLimit(message: ChatMessage): boolean {
+  const limit = message.role === "user" ? MAX_MESSAGE_LENGTH : MAX_REPLY_LENGTH;
+  return message.text.length <= limit;
+}
+
+/**
+ * Checks a request body sent to /api/chat. It must be
+ * `{ messages: [{ role, text }, ...] }`, ending with a non-empty question
+ * from the user of at most MAX_MESSAGE_LENGTH characters (after trimming).
+ * Earlier messages must fit MAX_MESSAGE_LENGTH (user) or MAX_REPLY_LENGTH
+ * (assistant).
+ * The server never trusts the browser, so every field is checked.
+ */
+export function parseChatRequest(body: unknown): ParseResult {
+  if (typeof body !== "object" || body === null) {
+    return { ok: false, error: "invalid_request" };
+  }
+  const { messages } = body as Record<string, unknown>;
+  if (
+    !Array.isArray(messages) ||
+    messages.length === 0 ||
+    !messages.every(isChatMessage)
+  ) {
+    return { ok: false, error: "invalid_request" };
+  }
+
+  // Work on a clean copy from here on: trimmed, and only role and text, so the
+  // next step (Claude, from PR 4) never sees anything else the browser sent.
+  const clean = messages.map(({ role, text }) => ({ role, text: text.trim() }));
+  const last = clean[clean.length - 1];
+  const question = last.text;
+  if (last.role !== "user" || question === "") {
+    return { ok: false, error: "invalid_request" };
+  }
+  if (question.length > MAX_MESSAGE_LENGTH) {
+    return { ok: false, error: "too_long" };
+  }
+  // Earlier messages must fit too. Only the last one gets "too_long", because
+  // that is the question the visitor just typed.
+  if (!clean.slice(0, -1).every(fitsLimit)) {
+    return { ok: false, error: "invalid_request" };
+  }
+  return { ok: true, question, messages: clean };
+}
