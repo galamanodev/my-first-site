@@ -102,7 +102,7 @@ describe("ChatWidget", () => {
     expect(messageTexts()).toEqual([WELCOME, "What did Gal study?", REPLY]);
   });
 
-  test("Enter sends the message", () => {
+  test("submitting the form (Enter) sends the message", () => {
     render(<ChatWidget />);
     openChat();
     type("Hello");
