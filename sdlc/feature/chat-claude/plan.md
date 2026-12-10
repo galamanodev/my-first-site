@@ -61,9 +61,13 @@ Spec: [spec.md](spec.md)
 
 - [x] /sdlc:spec: approved 2026-12-10 after 6 questions (model chosen before)
 - [x] /sdlc:plan: 4 tasks + checkpoint
-- [ ] /sdlc:build
+- [x] /sdlc:build: task 1 of 4 done
 - [ ] /sdlc:test
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
 
 ## Test evidence
+
+- 2026-12-10 · task 1 RED · `npx vitest run app/lib/systemPrompt.test.ts` → failed: cannot find module `./systemPrompt` (expected, not written yet)
+- 2026-12-10 · task 1 GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 7 files / 126 tests passed (13 new)
+- 2026-12-10 · task 1 trace · `npx next build` → compiled; `.next/server/app/api/chat/route.js.nft.json` contains `content/about-me.md` (the `outputFileTracingIncludes` line works)
