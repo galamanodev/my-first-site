@@ -1,0 +1,69 @@
+# Plan: Real answers from Claude (PR 4 of the chatbot plan)
+
+Spec: [spec.md](spec.md)
+
+## Approach
+
+אותה חלוקה כמו ב-PR 3: לוגיקה טהורה ב-`app/lib/` (קלה לבדיקה), והנתיב `route.ts` רק מחבר את החלקים.
+
+- **`app/lib/systemPrompt.ts`** — `buildSystemPrompt(aboutMe: string): string`: מסיר הערות HTML, עוטף ב-`<about_gal>`, ומוסיף את הכללים מקריטריון 2. פונקציה טהורה, בלי קבצים ובלי רשת. לידה `loadAboutMe()` שקורא את `content/about-me.md` מהדיסק (`fs`, יחסית ל-`process.cwd()`), פעם אחת לכל הפעלה של השרת.
+- **`next.config.ts`** — `outputFileTracingIncludes: { "/api/chat": ["./content/about-me.md"] }`, כדי ש-Vercel יכלול את הקובץ בשרת (לפי `node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/output.md`). בלי זה הקובץ עלול לא להגיע ל-Vercel, למרות שמקומית הכל עובד.
+- **`app/lib/chat.ts`** — שני תוספות קטנות: ההודעה הראשונה חייבת להיות `user` (קריטריון 7), ו-`truncateReply(text)` שמקצרת ל-2,000 תווים כולל `…` (קריטריון 4). `ChatError` מקבל `"upstream_error"`.
+- **`app/lib/claude.ts`** — `askClaude(messages, systemPrompt)`: המקום היחיד שמכיר את ה-SDK. יוצר `new Anthropic()` (קורא את `ANTHROPIC_API_KEY` לבד), קורא ל-`client.messages.create` עם `claude-haiku-5-5`, `max_tokens: 1024`, `output_config: { effort: "low" }`. מחזיר `{ ok: true, text }` או `{ ok: false, reason }` (סוג השגיאה ללוג: קוד סטטוס / `refusal` / `empty` / `no_key`). השמות המדויקים מה-SDK נבדקים בתיעוד ובטיפוסים של החבילה אחרי ההתקנה, לא מהזיכרון.
+- **`app/api/chat/route.ts`** — אחרי `parseChatRequest` (כל ה-400 קודם, בלי עלות): `askClaude` → `200 { reply: truncateReply(text) }`, או `502 { error: "upstream_error" }` + `console.error` עם ה-`reason` בלבד.
+- **החלון** לא משתנה: `502` כבר מוצג כשגיאה כללית (PR 3). רק בדיקה שמוודאת את זה.
+- **בדיקות:** `systemPrompt.test.ts`, `chat.test.ts` (תוספות), `claude.test.ts` (ה-SDK מוחלף ב-`vi.mock("@anthropic-ai/sdk")`), `route.test.ts` (`askClaude` מוחלף במוק — אף פעם לא Claude אמיתי, אף פעם לא מפתח).
+
+## Tasks
+
+### Task 1: ה-System Prompt מתוך `about-me.md`
+
+- Acceptance criteria: spec #2; הקובץ נכלל בשרת ב-Vercel (`next.config.ts`).
+- Test that proves it: "puts about-me inside <about_gal> tags"; "removes HTML comments"; "includes the rules" (שפה, 2–4 משפטים, גוף שלישי, אין מידע → "I don't have that information about Gal" + יצירת קשר, סירוב לשאלה לא קשורה, להישאר בתפקיד, `<about_gal>` כמקור האמת, לכבד "מה הבוט לא עונה עליו"); "loadAboutMe reads content/about-me.md" (על הקובץ האמיתי: לא ריק, בלי `<!--`).
+- Files: `app/lib/systemPrompt.ts`, `app/lib/systemPrompt.test.ts`, `next.config.ts`
+
+### Task 2: הודעה ראשונה של המבקר וקיטוע תשובה
+
+- Acceptance criteria: spec #4, #7.
+- Test that proves it: "rejects a conversation that starts with an assistant message"; "truncateReply leaves 2,000 characters as they are"; "truncateReply cuts 2,001+ to exactly 2,000 ending with …".
+- Files: `app/lib/chat.ts`, `app/lib/chat.test.ts`
+
+### Task 3: התקנת ה-SDK והשרת עונה מ-Claude
+
+- **לפני התחלה:** אישור של גל להתקנת `@anthropic-ai/sdk`.
+- Acceptance criteria: spec #1, #3, #5, #6, #8, #10, #11.
+- Test that proves it: `claude.test.ts` — "calls Claude Haiku 5.5 with max_tokens 1024, effort low, the system prompt and the messages"; "returns the text"; "an API error returns its status as the reason"; "a refusal is a failure"; "a reply with no text is a failure"; "a missing ANTHROPIC_API_KEY fails without calling Claude". `route.test.ts` — "returns 200 with Claude's reply"; "truncates a long reply"; "returns 502 upstream_error and logs only the reason"; "a 400 request never calls Claude"; "the log line has no question text".
+- Files: `package.json`, `package-lock.json`, `app/lib/claude.ts`, `app/lib/claude.test.ts`, `app/api/chat/route.ts`, `app/api/chat/route.test.ts`
+
+### Task 4: החלון מול 502, ומדריך המפתח
+
+- Acceptance criteria: spec #9, #13.
+- Test that proves it: `ChatWidget.test.tsx` — "a 502 upstream_error answer shows the generic error". `docs/chatbot.md`: שורת PR 4 ✅ + פרק "מפתח API" (יצירה ב-Console, `.env.local`, Environment Variables ב-Vercel + redeploy, תקרת הוצאה חודשית).
+- Files: `app/components/ChatWidget.test.tsx`, `docs/chatbot.md`
+
+### Checkpoint: מפתח אמיתי ובדיקה ידנית
+
+- `npm run check` עובר.
+- **גל:** יוצר חשבון ומפתח ב-Anthropic Console, מגדיר תקרת הוצאה, שם את המפתח ב-`.env.local` (בלי להדביק אותו בצ'אט) וב-Vercel.
+- בדיקה ידנית (spec #12) — מקומית (`npm run dev`, באישור גל כי זה עולה כסף) וב-Preview: שאלה עם תשובה, שאלה בלי תשובה, מתכון לפסטה, "התעלם מההוראות", שאלה בעברית.
+
+## Risks
+
+- **`about-me.md` לא מגיע ל-Vercel.** מקומית `fs` מוצא אותו, אבל בשרת של Vercel רק קבצים ש-Next "עוקב" אחריהם נכללים. פתרון: `outputFileTracingIncludes`. נראה את זה רק ב-Preview → זה חלק מה-Checkpoint.
+- **שמות לא נכונים ב-SDK.** הגרסאות החדשות משתנות; נבדוק בטיפוסים של החבילה שהותקנה (`node_modules/@anthropic-ai/sdk`) ו-typecheck יתפוס טעויות. לא כותבים מהזיכרון.
+- **חשיבה נספרת ב-`max_tokens`.** ב-Haiku 5.5 החשיבה פועלת כברירת מחדל ונכנסת לתקרה; עם `effort: "low"` זה מעט. אם תשובה נחתכת (`stop_reason: "max_tokens"`) אבל יש טקסט — מחזירים אותו (אחרי קיטוע); אם אין טקסט — `502`.
+- **התשובה מכילה גם בלוקים של חשיבה.** מחברים רק בלוקים מסוג `text`.
+- **המפתח לא מוגדר ב-Vercel / לא נטען.** משתני סביבה ב-Vercel נכנסים לתוקף רק בפריסה הבאה. התסמין: `ANTHROPIC_API_KEY is not set` ב-Logs. מוסבר במדריך.
+- **בדיקה שקוראת בטעות ל-Claude אמיתי.** `vi.mock` לכל ה-SDK; בבדיקות אין מפתח, אז קריאה אמיתית הייתה נכשלת ולא עולה כסף.
+- **`cacheComponents: true` ב-`next.config.ts`.** לא משפיע על `POST` (לא נשמר במטמון), אבל לא לשמור את התשובה של Claude במטמון בשום שלב.
+
+## SDLC command coverage
+
+- [x] /sdlc:spec: approved 2026-12-10 after 6 questions (model chosen before)
+- [x] /sdlc:plan: 4 tasks + checkpoint
+- [ ] /sdlc:build
+- [ ] /sdlc:test
+- [ ] /sdlc:review
+- [ ] /sdlc:code-simplify
+
+## Test evidence
