@@ -327,6 +327,85 @@ describe("ChatWidget", () => {
     expect(sendButton().disabled).toBe(false);
   });
 
+  const GENERIC_ERROR = "Sorry, something went wrong. Please try again.";
+  const TOO_LONG_ERROR = "Your message is too long (max 500 characters).";
+
+  function serverAnswers(status: number, body: object) {
+    fetchMock.mockResolvedValueOnce({
+      ok: false,
+      status,
+      json: () => Promise.resolve(body),
+    });
+  }
+
+  test("a server error shows the generic error bubble", async () => {
+    render(<ChatWidget />);
+    openChat();
+    serverAnswers(500, {});
+    startSending("Hello");
+    await screen.findByText(GENERIC_ERROR);
+    expect(screen.queryByText("…")).toBeNull();
+    expect(messageTexts()).toEqual([WELCOME, "Hello", GENERIC_ERROR]);
+  });
+
+  test("a network failure shows the generic error bubble", async () => {
+    render(<ChatWidget />);
+    openChat();
+    fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    startSending("Hello");
+    await screen.findByText(GENERIC_ERROR);
+    expect(messageTexts()).toEqual([WELCOME, "Hello", GENERIC_ERROR]);
+  });
+
+  test("a 400 too_long answer shows the too-long message", async () => {
+    render(<ChatWidget />);
+    openChat();
+    serverAnswers(400, { error: "too_long" });
+    startSending("Hello");
+    await screen.findByText(TOO_LONG_ERROR);
+    expect(messageTexts()).toEqual([WELCOME, "Hello", TOO_LONG_ERROR]);
+  });
+
+  test("a 400 invalid_request answer shows the generic error", async () => {
+    render(<ChatWidget />);
+    openChat();
+    serverAnswers(400, { error: "invalid_request" });
+    startSending("Hello");
+    await screen.findByText(GENERIC_ERROR);
+  });
+
+  test("an error bubble is marked as an error", async () => {
+    render(<ChatWidget />);
+    openChat();
+    serverAnswers(500, {});
+    startSending("Hello");
+    const bubble = await screen.findByText(GENERIC_ERROR);
+    expect(bubble.getAttribute("data-kind")).toBe("error");
+  });
+
+  test("after an error, sending opens again", async () => {
+    render(<ChatWidget />);
+    openChat();
+    serverAnswers(500, {});
+    startSending("Hello");
+    await screen.findByText(GENERIC_ERROR);
+    type("Again");
+    expect(sendButton().disabled).toBe(false);
+  });
+
+  test("error bubbles are not sent in the next request", async () => {
+    render(<ChatWidget />);
+    openChat();
+    serverAnswers(500, {});
+    startSending("Hello");
+    await screen.findByText(GENERIC_ERROR);
+    await send("Hello again");
+    expect(sentMessages(1)).toEqual([
+      { role: "user", text: "Hello" },
+      { role: "user", text: "Hello again" },
+    ]);
+  });
+
   test("Escape does nothing while closed", () => {
     render(<ChatWidget />);
     pressEscape();

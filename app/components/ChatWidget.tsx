@@ -9,13 +9,16 @@ import {
 
 const WELCOME_MESSAGE =
   "Hi! I'm Gal's assistant. Ask me about his studies, skills, projects or experience.";
-// Each message has a stable id (used as its React key). The welcome message is
-// part of the window, not of the conversation, so it is never sent to the server.
+const GENERIC_ERROR = "Sorry, something went wrong. Please try again.";
+const TOO_LONG_ERROR = `Your message is too long (max ${MAX_MESSAGE_LENGTH} characters).`;
+// Each message has a stable id (used as its React key). The welcome message and
+// error bubbles are part of the window, not of the conversation, so they are
+// never sent to the server.
 type Message = {
   id: string;
   role: ChatRole;
   text: string;
-  kind?: "welcome";
+  kind?: "welcome" | "error";
 };
 
 // A new or reset conversation starts with just the welcome message.
@@ -36,6 +39,8 @@ const BUBBLE_STYLES: Record<ChatRole, string> = {
   assistant:
     "self-start bg-zinc-100 text-black dark:bg-zinc-800 dark:text-zinc-50",
 };
+const ERROR_BUBBLE_STYLE =
+  "self-start bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200";
 
 function ChatIcon() {
   return (
@@ -68,6 +73,27 @@ function CloseIcon() {
       <path d="M6 6l12 12M18 6L6 18" />
     </svg>
   );
+}
+
+// Sends the conversation to /api/chat and turns the result into a message:
+// the reply, or an error bubble when the server or the network fails.
+async function askServer(conversation: ChatMessage[]): Promise<Message> {
+  const id = crypto.randomUUID();
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: conversation }),
+    });
+    const data = await response.json();
+    if (response.ok) {
+      return { id, role: "assistant", text: data.reply };
+    }
+    const text = data.error === "too_long" ? TOO_LONG_ERROR : GENERIC_ERROR;
+    return { id, role: "assistant", text, kind: "error" };
+  } catch {
+    return { id, role: "assistant", text: GENERIC_ERROR, kind: "error" };
+  }
 }
 
 export default function ChatWidget() {
@@ -126,16 +152,8 @@ export default function ChatWidget() {
     setInput("");
     setIsWaiting(true);
 
-    const response = await fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: conversation }),
-    });
-    const { reply } = await response.json();
-    setMessages((prev) => [
-      ...prev,
-      { id: crypto.randomUUID(), role: "assistant", text: reply },
-    ]);
+    const answer = await askServer(conversation);
+    setMessages((prev) => [...prev, answer]);
     setIsWaiting(false);
   }
 
@@ -169,7 +187,8 @@ export default function ChatWidget() {
                 <li
                   key={message.id}
                   data-role={message.role}
-                  className={`max-w-[80%] rounded-2xl px-3 py-2 break-words ${BUBBLE_STYLES[message.role]}`}
+                  data-kind={message.kind}
+                  className={`max-w-[80%] rounded-2xl px-3 py-2 break-words ${message.kind === "error" ? ERROR_BUBBLE_STYLE : BUBBLE_STYLES[message.role]}`}
                 >
                   {message.text}
                 </li>
