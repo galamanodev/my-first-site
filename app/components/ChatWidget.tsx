@@ -116,6 +116,7 @@ export default function ChatWidget() {
               {messages.map((message, index) => (
                 <li
                   key={index}
+                  data-role={message.role}
                   className={
                     message.role === "user"
                       ? "max-w-[80%] self-end rounded-2xl bg-black px-3 py-2 break-words text-white dark:bg-white dark:text-black"

@@ -56,7 +56,7 @@ Spec: [spec.md](spec.md)
 - [x] /sdlc:spec: approved 2026-12-09 after 6 questions
 - [x] /sdlc:plan: 4 tasks
 - [x] /sdlc:build: all 4 tasks done
-- [ ] /sdlc:test
+- [x] /sdlc:test: 12 criteria + 15 decisions mapped; 2 weak tests strengthened, 4 tests added; layout rendering, sizes, real Enter key and text wrapping left manual
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
 
@@ -73,3 +73,6 @@ Spec: [spec.md](spec.md)
 - 2026-12-10 · checkpoint · manual check by Gal on the Vercel preview of a4d3a42 (desktop): focus on open, send with Send and Enter, close with X / floating button / Escape each resets to the welcome message, Escape while closed does nothing → passed
 - 2026-12-10 · task 4 manual · `npm run dev`, measured `[role=dialog]` in the browser: 1280×800 → 380×500, above the floating button; 375×812 → 319×406 (85% × 50%), page still visible above it; closed floating button does not cover the guessing game (button top 740px, game bottom 493px) → passed. The sizes were already in `ChatWidget.tsx` from Task 1, so no code change.
 - 2026-12-10 · task 4 · `npm run check` → lint clean, typecheck ok, prettier ok, 4 files / 45 tests passed
+- 2026-12-10 · /sdlc:test · test-engineer gap pass: weak = #4 (message roles not asserted), #10 (scroll target not asserted); gaps = long message, focus on reopen, Escape twice, welcome-only on open, floating button outside dialog
+- 2026-12-10 · /sdlc:test RED · `npx vitest run app/components/ChatWidget.test.tsx` → 1 failed ("visitor and assistant messages are marked by who sent them": no `data-role` on bubbles), 21 passed
+- 2026-12-10 · /sdlc:test GREEN · added `data-role` to each message; `npm run check` → lint clean, typecheck ok, prettier ok, 4 files / 49 tests passed

@@ -48,16 +48,18 @@ describe("ChatWidget", () => {
       name: "Chat with Gal's assistant",
     });
     expect(dialog).toBeDefined();
-    expect(screen.getByText(WELCOME)).toBeDefined();
+    expect(messageTexts()).toEqual([WELCOME]);
   });
 
   test("the floating button becomes Close chat while open", () => {
     render(<ChatWidget />);
     openChat();
     expect(screen.queryByRole("button", { name: "Open chat" })).toBeNull();
-    expect(screen.getAllByRole("button", { name: "Close chat" })).toHaveLength(
-      2,
-    );
+    const closeButtons = screen.getAllByRole("button", { name: "Close chat" });
+    const dialog = screen.getByRole("dialog");
+    // One is the X inside the panel, the other is the floating button outside it.
+    expect(closeButtons.filter((b) => dialog.contains(b))).toHaveLength(1);
+    expect(closeButtons.filter((b) => !dialog.contains(b))).toHaveLength(1);
   });
 
   test("closes with the X button", () => {
@@ -210,5 +212,45 @@ describe("ChatWidget", () => {
     scrollIntoView.mockClear();
     send("Hello");
     expect(scrollIntoView).toHaveBeenCalled();
+    // It scrolls the anchor right after the message list, not some other element.
+    const list = screen.getByRole("list");
+    expect(scrollIntoView.mock.contexts.at(-1)).toBe(list.nextElementSibling);
+  });
+
+  test("visitor and assistant messages are marked by who sent them", () => {
+    render(<ChatWidget />);
+    openChat();
+    send("Hello");
+    const roles = screen
+      .getAllByRole("listitem")
+      .map((item) => item.getAttribute("data-role"));
+    expect(roles).toEqual(["assistant", "user", "assistant"]);
+  });
+
+  test("a very long message is shown in full", () => {
+    render(<ChatWidget />);
+    openChat();
+    const long = "a".repeat(5000);
+    send(long);
+    expect(messageTexts()).toEqual([WELCOME, long, REPLY]);
+  });
+
+  test("the input is focused again after closing and reopening", () => {
+    render(<ChatWidget />);
+    openChat();
+    fireEvent.keyDown(document, { key: "Escape" });
+    openChat();
+    expect(document.activeElement).toBe(
+      screen.getByRole("textbox", { name: "Message" }),
+    );
+  });
+
+  test("Escape again after closing keeps the chat closed", () => {
+    render(<ChatWidget />);
+    openChat();
+    fireEvent.keyDown(document, { key: "Escape" });
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("button", { name: "Open chat" })).toBeDefined();
   });
 });
