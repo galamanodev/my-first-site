@@ -86,3 +86,4 @@ Spec: [spec.md](spec.md)
 - 2026-12-10 · /sdlc:test GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 6 files / 105 tests passed
 - 2026-12-10 · /sdlc:review fixes · spec amended first (size limits); then one commit per finding (1, 3, 4, 6, 7); RED first for 1 (5 failed), 3 (2 failed), 4 (1 failed: a 200 without `reply` showed an empty bubble) and 7 (6 failed); 6 is a refactor covered by the Escape tests. Final `npm run check` → lint clean, typecheck ok, prettier ok, 6 files / 113 tests passed
 - 2026-12-10 · /sdlc:code-simplify · start green (113 passed); after each change `npm run check` → lint clean, typecheck ok, prettier ok, 6 files / 113 tests passed; no test edited
+- 2026-12-10 · /sdlc:pr gates · `npm run check` → lint clean, typecheck ok, prettier ok, 6 files / 113 tests passed; `git diff --stat origin/main...HEAD` → only `app/lib/chat*`, `app/api/chat/*`, `ChatWidget*`, `docs/chatbot.md` and `sdlc/feature/chat-api/*`
