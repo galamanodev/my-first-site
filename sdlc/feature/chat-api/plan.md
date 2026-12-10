@@ -1,0 +1,71 @@
+# Plan: Chat API with a mock reply (PR 3 of the chatbot plan)
+
+Spec: [spec.md](spec.md)
+
+## Approach
+
+- **Route Handler חדש, `app/api/chat/route.ts`**, עם `export async function POST(request: Request)` שמחזיר `Response.json(...)` (לפי `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/route.md`). `POST` לא נשמר במטמון, אז אין צורך בהגדרות cache.
+- **הבדיקה של הבקשה בפונקציה טהורה נפרדת**, `app/lib/chat.ts`: `parseChatRequest(body)` מחזירה את השאלה המנוקה או קוד שגיאה (`invalid_request` / `too_long`), ו-`MAX_MESSAGE_LENGTH = 500`. כמו `app/lib/guess.ts` במשחק: לוגיקה בלי React ובלי HTTP, קלה לבדיקה. אותו קבוע משמש גם את `maxLength` בשדה, כך שאין שני מספרים שיכולים להתפצל.
+- **`ChatWidget`**:
+  - `Message` מקבל `id` (`crypto.randomUUID()`) ו-`kind?: "error"` לבועות שגיאה. `key={message.id}`.
+  - state חדש: `isWaiting` (בועת `…`, Send מושבת).
+  - `handleSubmit` הופך ל-`async`: מוסיף את הודעת המבקר, שולח `fetch("/api/chat", { method: "POST", ... })` עם `messages` בלי הודעת הפתיחה ובלי שגיאות (רק `{ role, text }`), ומוסיף את התשובה או את בועת השגיאה בעדכון פונקציונלי (`setMessages((prev) => ...)`, ממצא 3 מ-PR 2).
+  - `AbortController` ב-`useRef`; `close()` קורא ל-`abort()`. בקשה שבוטלה לא מציגה שגיאה.
+  - בועת `…`: נוצרת מ-`isWaiting`, לא נשמרת ב-`messages`; לקורא מסך יש טקסט `sr-only`.
+- **בדיקות:**
+  - `app/lib/chat.test.ts`: כל מקרי הבדיקה של הבקשה.
+  - `app/api/chat/route.test.ts`: קוראת ישירות ל-`POST` עם `new Request(...)` ובודקת סטטוס וגוף; `// @vitest-environment node` כי זה קוד שרת.
+  - `app/components/ChatWidget.test.tsx`: `fetch` מוחלף במוק (`vi.stubGlobal`) שמחזיר תשובה, שגיאה, או Promise שלא נגמר (כדי לבדוק את ההמתנה). בדיקות PR 2 שבודקות תשובה עוברות ל-`findBy...` / `waitFor` כי התשובה כבר לא מיידית.
+
+## Tasks
+
+### Task 1: השרת — `POST /api/chat` עם בדיקת הבקשה ותשובה מדומה
+
+- Acceptance criteria: spec #2, #3, #4 (וחיתוך רווחים בשרת מטבלת ההחלטות).
+- Test that proves it: `chat.test.ts` — "accepts a valid conversation and returns the trimmed question"; "rejects …" לכל מקרה ב-#3 (לא JSON / בלי `messages` / לא רשימה / ריקה / `role` או `text` לא תקינים / אחרונה לא של `user` / טקסט ריק או רווחים); "rejects a last message over 500 characters as too_long"; "accepts exactly 500 characters". `route.test.ts` — "returns 200 with the echo reply"; "returns 400 invalid_request for a body that isn't JSON"; "returns 400 too_long".
+- Files: `app/lib/chat.ts`, `app/lib/chat.test.ts`, `app/api/chat/route.ts`, `app/api/chat/route.test.ts`
+
+### Task 2: החלון שולח לשרת, מציג `…` ואז את התשובה
+
+- Acceptance criteria: spec #1, #5, #6, #7, #8, #12; בדיקות PR 2 מותאמות (#13).
+- Test that proves it: "sends the conversation without the welcome message"; "shows the server's reply in place of the dots"; "shows only … while waiting, with a screen-reader label"; "Send and Enter are blocked while waiting, typing is allowed"; "sending opens again after the reply"; "the input is limited to 500 characters"; "each message has a unique id used as its key" (דרך התנהגות: שתי הודעות זהות נשארות שתיים).
+- Files: `app/components/ChatWidget.tsx`, `app/components/ChatWidget.test.tsx`
+
+### Task 3: שגיאות — בועת שגיאה, ולא נשלחת בהמשך
+
+- Acceptance criteria: spec #9, #10.
+- Test that proves it: "a server error shows the generic error bubble"; "a network failure shows the generic error bubble"; "400 too_long shows the too-long message"; "after an error the visitor's message stays and sending opens again"; "error bubbles are not sent in the next request".
+- Files: `app/components/ChatWidget.tsx`, `app/components/ChatWidget.test.tsx`
+
+### Task 4: סגירה בזמן המתנה מבטלת את הבקשה
+
+- Acceptance criteria: spec #11.
+- Test that proves it: "closing while waiting aborts the request" (ה-`signal` שהועבר ל-`fetch` מסומן `aborted`); "a reply that arrives after closing is not shown"; "an aborted request shows no error"; "after reopening, sending is open".
+- Files: `app/components/ChatWidget.tsx`, `app/components/ChatWidget.test.tsx`
+
+### Checkpoint: אחרי משימות 1–4
+
+- `npm run check` עובר.
+- `npm run dev` במחשב: שליחה ותשובה מהשרת; ב-DevTools → Network → "Slow 3G": רואים `…`, Send מושבת, סגירה באמצע מבטלת (הבקשה מסומנת canceled ב-Network); שאלה של 500 תווים לא נותנת להקליד יותר.
+- שורת PR 3 ב-`docs/chatbot.md` מסומנת ✅ (`docs/chatbot.md`).
+
+## Risks
+
+- **בדיקות PR 2 נשברות כשהתשובה הופכת ל-async.** כל בדיקה שבודקת את התשובה הקבועה תצטרך מוק ל-`fetch` ו-`findBy`. נתקן אותן ב-Task 2, באותו קומיט, ונוודא שמספר הבדיקות לא יורד בלי סיבה.
+- **אזהרות `act(...)` / עדכוני state אחרי שהבדיקה נגמרה.** Promise של `fetch` שנפתר אחרי `cleanup`. פתרון: לחכות לתוצאה (`findBy`) בכל בדיקה, ולבטל בקשות ב-unmount.
+- **`AbortError` מוצג כשגיאה.** `fetch` שבוטל זורק שגיאה; בלי בדיקה מפורשת תופיע בועת שגיאה אחרי סגירה. מכוסה ב-"an aborted request shows no error".
+- **תשובה מאוחרת אחרי סגירה ופתיחה מחדש.** גם אם ה-abort מאחר, אסור שתשובה ישנה תיכנס לשיחה החדשה. מכוסה ב-"a reply that arrives after closing is not shown".
+- **`crypto.randomUUID`** דורש הקשר מאובטח (https או localhost) — Vercel ו-`npm run dev` מכוסים. בבדיקות (jsdom 31 על Node 24) הוא קיים; אם לא, ניפול מוקדם עם שגיאה ברורה.
+- **בדיקות הנתיב ב-jsdom.** קוד שרת צריך את ה-`Request`/`Response` של Node; לכן `// @vitest-environment node` בראש `route.test.ts`.
+- **`maxLength` לא מגן על השרת.** זו רק נוחות; ההגנה האמיתית היא `too_long` בשרת, שנבדק ב-Task 1.
+
+## SDLC command coverage
+
+- [x] /sdlc:spec: approved 2026-12-10 after 7 questions
+- [x] /sdlc:plan: 4 tasks + checkpoint
+- [ ] /sdlc:build
+- [ ] /sdlc:test
+- [ ] /sdlc:review
+- [ ] /sdlc:code-simplify
+
+## Test evidence
