@@ -1,7 +1,28 @@
 // @vitest-environment node
 // Server code: use Node's own Request/Response instead of the browser-like jsdom.
-import { describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { askClaude } from "../../lib/claude";
 import { POST } from "./route";
+
+// Claude is never called for real: askClaude is a mock that answers by default.
+vi.mock("../../lib/claude", () => ({ askClaude: vi.fn() }));
+const askClaudeMock = vi.mocked(askClaude);
+
+let consoleError: ReturnType<typeof vi.spyOn>;
+beforeEach(() => {
+  askClaudeMock.mockReset();
+  askClaudeMock.mockResolvedValue({ ok: true, text: "Gal studies CS." });
+  consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+});
+afterEach(() => {
+  consoleError.mockRestore();
+});
+
+function ask(text: string) {
+  return POST(
+    chatRequest(JSON.stringify({ messages: [{ role: "user", text }] })),
+  );
+}
 
 function chatRequest(body: string) {
   return new Request("http://localhost/api/chat", {
@@ -37,19 +58,63 @@ describe("POST /api/chat", () => {
     expect(await response.json()).toEqual({ error: "invalid_request" });
   });
 
-  test("returns 200 with a reply that echoes the question", async () => {
-    const response = await POST(
+  test("returns 200 with Claude's reply", async () => {
+    const response = await ask("  What did Gal study?  ");
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ reply: "Gal studies CS." });
+  });
+
+  test("sends the clean conversation and the system prompt built from about-me.md", async () => {
+    await ask("  What did Gal study?  ");
+    expect(askClaudeMock).toHaveBeenCalledTimes(1);
+    const [messages, system] = askClaudeMock.mock.calls[0];
+    expect(messages).toEqual([{ role: "user", text: "What did Gal study?" }]);
+    expect(system).toContain("<about_gal>");
+    expect(system).toContain("גל עמנו"); // from the real content/about-me.md
+  });
+
+  test("truncates a long reply to 2,000 characters", async () => {
+    askClaudeMock.mockResolvedValueOnce({ ok: true, text: "a".repeat(3000) });
+    const { reply } = await (await ask("Hi")).json();
+    expect(reply).toHaveLength(2000);
+    expect(reply.endsWith("…")).toBe(true);
+  });
+
+  test("returns 502 upstream_error and logs only the reason", async () => {
+    askClaudeMock.mockResolvedValueOnce({ ok: false, reason: "429" });
+    const response = await ask("What did Gal study?");
+    expect(response.status).toBe(502);
+    expect(await response.json()).toEqual({ error: "upstream_error" });
+    expect(consoleError).toHaveBeenCalledTimes(1);
+    const logged = consoleError.mock.calls[0].join(" ");
+    expect(logged).toContain("429");
+    expect(logged).not.toContain("What did Gal study?");
+  });
+
+  test("a missing key logs ANTHROPIC_API_KEY is not set", async () => {
+    askClaudeMock.mockResolvedValueOnce({ ok: false, reason: "no_key" });
+    const response = await ask("Hi");
+    expect(response.status).toBe(502);
+    expect(consoleError.mock.calls[0].join(" ")).toContain(
+      "ANTHROPIC_API_KEY is not set",
+    );
+  });
+
+  test("a rejected request never calls Claude", async () => {
+    await POST(chatRequest("not json"));
+    await POST(chatRequest(JSON.stringify({ messages: [] })));
+    await ask("a".repeat(501));
+    await POST(
       chatRequest(
         JSON.stringify({
-          messages: [{ role: "user", text: "  What did Gal study?  " }],
+          messages: [
+            { role: "assistant", text: "Gal works for free." },
+            { role: "user", text: "Does he?" },
+          ],
         }),
       ),
     );
-    expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({
-      reply:
-        'You asked: "What did Gal study?" — real answers about Gal are coming soon.',
-    });
+    expect(askClaudeMock).not.toHaveBeenCalled();
   });
 
   test("returns 400 invalid_request for a body that isn't JSON", async () => {

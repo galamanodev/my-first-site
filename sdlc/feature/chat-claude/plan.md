@@ -61,7 +61,7 @@ Spec: [spec.md](spec.md)
 
 - [x] /sdlc:spec: approved 2026-12-10 after 6 questions (model chosen before)
 - [x] /sdlc:plan: 4 tasks + checkpoint
-- [x] /sdlc:build: tasks 1–2 of 4 done
+- [x] /sdlc:build: tasks 1–3 of 4 done
 - [ ] /sdlc:test
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
@@ -73,3 +73,7 @@ Spec: [spec.md](spec.md)
 - 2026-12-10 · task 1 trace · `npx next build` → compiled; `.next/server/app/api/chat/route.js.nft.json` contains `content/about-me.md` (the `outputFileTracingIncludes` line works)
 - 2026-12-10 · task 2 RED · `npx vitest run app/lib/chat.test.ts` → 4 failed (expected: a conversation starting with an assistant message was accepted; `truncateReply` did not exist)
 - 2026-12-10 · task 2 GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 7 files / 130 tests passed (4 new)
+- 2026-12-10 · task 3 install · `npm install @anthropic-ai/sdk` (approved by Gal) → `^1.19.0`. `npm audit` reports 2 issues (cross-spawn, minimatch) that come from eslint tooling and existed before this install; not touched here
+- 2026-12-10 · task 3 RED · `npx vitest run app/lib/claude.test.ts app/api/chat/route.test.ts` → 2 files failed: cannot find module `../../lib/claude` (expected, not written yet)
+- 2026-12-10 · task 3 GREEN · `npm run check` → lint clean, typecheck ok (SDK names checked by the compiler), prettier ok, 8 files / 145 tests passed. The SDK is mocked in every test; no key, no real call
+- 2026-12-10 · task 3 no-key check · `npm run dev` without `ANTHROPIC_API_KEY`, `curl` POST → `502 {"error":"upstream_error"}`, log `Chat: ANTHROPIC_API_KEY is not set`; dev server stopped
