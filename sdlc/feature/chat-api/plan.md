@@ -65,7 +65,7 @@ Spec: [spec.md](spec.md)
 - [x] /sdlc:plan: 4 tasks + checkpoint
 - [x] /sdlc:build: all 4 tasks done
 - [x] /sdlc:test: 13 criteria + decisions mapped; 3 weak spots and 4 gaps closed with 7 tests (incl. the late-reply race); 2 key tests proven by mutation; Slow 3G manual
-- [ ] /sdlc:review
+- [x] /sdlc:review: 8 findings (0 critical, 3 important): 6 fixed, 2 won't fix here (PR 4 spec: untrusted history; PR 5 plan: askServer for streaming); spec amended with size limits (criteria 13–14, npm check is now 15)
 - [ ] /sdlc:code-simplify
 
 ## Test evidence
@@ -84,3 +84,4 @@ Spec: [spec.md](spec.md)
 - 2026-12-10 · /sdlc:test · test-engineer gap pass: gaps = Content-Type header, late reply from a closed conversation ending the new one's wait (race, no bug but untested), unmount abort, exactly-500 at the route, too_long bubble left out of history; weak = message ids (duplicate keys only warn), error style, invalid_request. Added 7 tests; all pass on the existing code (no bug found)
 - 2026-12-10 · /sdlc:test mutation check · guard changed to `requestRef.current?.signal.aborted` → 3 failed (incl. the new race test); key changed to `message.text` → 1 failed (the new duplicate-key test); code restored, `git diff` clean for `ChatWidget.tsx`
 - 2026-12-10 · /sdlc:test GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 6 files / 105 tests passed
+- 2026-12-10 · /sdlc:review fixes · spec amended first (size limits); then one commit per finding (1, 3, 4, 6, 7); RED first for 1 (5 failed), 3 (2 failed), 4 (1 failed: a 200 without `reply` showed an empty bubble) and 7 (6 failed); 6 is a refactor covered by the Escape tests. Final `npm run check` → lint clean, typecheck ok, prettier ok, 6 files / 113 tests passed
