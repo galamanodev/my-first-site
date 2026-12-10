@@ -114,7 +114,8 @@ export default function ChatWidget() {
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4">
+          {/* role="log" makes screen readers announce new messages politely. */}
+          <div role="log" className="flex-1 overflow-y-auto p-4">
             <ul className="flex flex-col gap-2">
               {messages.map((message, index) => (
                 <li

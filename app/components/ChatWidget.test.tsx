@@ -217,6 +217,13 @@ describe("ChatWidget", () => {
     expect(scrollIntoView.mock.contexts.at(-1)).toBe(list.nextElementSibling);
   });
 
+  test("messages are in a log region, so screen readers announce new ones", () => {
+    render(<ChatWidget />);
+    openChat();
+    const log = screen.getByRole("log");
+    expect(log.contains(screen.getByRole("list"))).toBe(true);
+  });
+
   test("visitor and assistant messages are marked by who sent them", () => {
     render(<ChatWidget />);
     openChat();
