@@ -16,6 +16,12 @@ function invalidRequest() {
   return answer({ error: "invalid_request" }, 400);
 }
 
+// Logs only the kind of failure: never the question or the key.
+function upstreamError(logLine: string) {
+  console.error(logLine);
+  return answer({ error: "upstream_error" }, 502);
+}
+
 // POST /api/chat
 // Receives the conversation and answers the last question with Claude.
 // Every check that can reject the request runs first, so a bad request
@@ -45,20 +51,17 @@ export async function POST(request: Request) {
   try {
     aboutMe = await loadAboutMe();
   } catch {
-    console.error("Chat: about-me.md could not be read");
-    return answer({ error: "upstream_error" }, 502);
+    return upstreamError("Chat: about-me.md could not be read");
   }
 
   const system = buildSystemPrompt(aboutMe);
   const claude = await askClaude(result.messages, system);
   if (!claude.ok) {
-    // Only the kind of failure goes to the log: never the question or the key.
-    console.error(
+    return upstreamError(
       claude.reason === "no_key"
         ? "Chat: ANTHROPIC_API_KEY is not set"
         : `Chat: Claude request failed (${claude.reason})`,
     );
-    return answer({ error: "upstream_error" }, 502);
   }
   return answer({ reply: truncateReply(claude.text) });
 }

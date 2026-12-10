@@ -64,7 +64,7 @@ Spec: [spec.md](spec.md)
 - [x] /sdlc:build: all 4 tasks done
 - [x] /sdlc:test: 14 criteria + 14 decisions mapped; 6 gaps closed (17 tests), 4 manual with evidence
 - [x] /sdlc:review: 6 findings: 4 fixed, 1 won't fix, 1 moved to code-simplify
-- [ ] /sdlc:code-simplify
+- [x] /sdlc:code-simplify: 1 change (route 502 helper), R6 declined
 
 ## Test evidence
 
@@ -90,3 +90,5 @@ Spec: [spec.md](spec.md)
 - 2026-12-11 · review R3 RED/GREEN · 2 `max_tokens` tests failed → warn `Chat: reply hit max_tokens`, reason `max_tokens` when no text → pass
 - 2026-12-11 · review R4 RED/GREEN · "never cuts an emoji in half" failed → drop a trailing high surrogate → pass
 - 2026-12-11 · review GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 8 files / 168 tests passed
+- 2026-12-11 · /sdlc:code-simplify · start green: `npx vitest run` → 168 passed. `upstreamError(logLine)` in `route.ts` replaces the two copies of "log + 502"; no test edited. R6 (named `ServerError` type) declined: one use, already commented
+- 2026-12-11 · /sdlc:code-simplify GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 8 files / 168 tests passed
