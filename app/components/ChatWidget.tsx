@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import {
   MAX_MESSAGE_LENGTH,
   type ChatMessage,
+  type ChatResponse,
   type ChatRole,
 } from "../lib/chat";
 
@@ -89,11 +90,12 @@ async function askServer(
       body: JSON.stringify({ messages: conversation }),
       signal,
     });
-    const data = await response.json();
-    if (response.ok) {
+    const data: Partial<ChatResponse> = await response.json();
+    if (response.ok && "reply" in data && typeof data.reply === "string") {
       return { id, role: "assistant", text: data.reply };
     }
-    const text = data.error === "too_long" ? TOO_LONG_ERROR : GENERIC_ERROR;
+    const tooLong = "error" in data && data.error === "too_long";
+    const text = tooLong ? TOO_LONG_ERROR : GENERIC_ERROR;
     return { id, role: "assistant", text, kind: "error" };
   } catch {
     return { id, role: "assistant", text: GENERIC_ERROR, kind: "error" };

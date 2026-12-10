@@ -366,6 +366,19 @@ describe("ChatWidget", () => {
     expect(messageTexts()).toEqual([WELCOME, "Hello", TOO_LONG_ERROR]);
   });
 
+  test("a 200 answer without a reply shows the generic error", async () => {
+    render(<ChatWidget />);
+    openChat();
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({}),
+    });
+    startSending("Hello");
+    await screen.findByText(GENERIC_ERROR);
+    expect(messageTexts()).toEqual([WELCOME, "Hello", GENERIC_ERROR]);
+  });
+
   test("a 400 invalid_request answer shows the generic error", async () => {
     render(<ChatWidget />);
     openChat();

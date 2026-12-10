@@ -1,7 +1,16 @@
-import { MAX_BODY_LENGTH, parseChatRequest } from "../../lib/chat";
+import {
+  MAX_BODY_LENGTH,
+  parseChatRequest,
+  type ChatResponse,
+} from "../../lib/chat";
+
+// Response.json with the answer type checked by TypeScript.
+function answer(body: ChatResponse, status = 200) {
+  return Response.json(body, { status });
+}
 
 function invalidRequest() {
-  return Response.json({ error: "invalid_request" }, { status: 400 });
+  return answer({ error: "invalid_request" }, 400);
 }
 
 // POST /api/chat
@@ -26,10 +35,10 @@ export async function POST(request: Request) {
 
   const result = parseChatRequest(body);
   if (!result.ok) {
-    return Response.json({ error: result.error }, { status: 400 });
+    return answer({ error: result.error }, 400);
   }
 
-  return Response.json({
+  return answer({
     reply: `You asked: "${result.question}" — real answers about Gal are coming soon.`,
   });
 }

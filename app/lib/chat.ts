@@ -10,6 +10,9 @@ export type ChatRole = "user" | "assistant";
 export type ChatMessage = { role: ChatRole; text: string };
 export type ChatError = "invalid_request" | "too_long";
 
+// What /api/chat answers: a reply (200) or an error code (400).
+export type ChatResponse = { reply: string } | { error: ChatError };
+
 export type ParseResult =
   | { ok: true; question: string; messages: ChatMessage[] }
   | { ok: false; error: ChatError };
