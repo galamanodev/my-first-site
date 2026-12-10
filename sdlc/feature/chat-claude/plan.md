@@ -63,7 +63,7 @@ Spec: [spec.md](spec.md)
 - [x] /sdlc:plan: 4 tasks + checkpoint
 - [x] /sdlc:build: all 4 tasks done
 - [x] /sdlc:test: 14 criteria + 14 decisions mapped; 6 gaps closed (17 tests), 4 manual with evidence
-- [ ] /sdlc:review
+- [x] /sdlc:review: 6 findings: 4 fixed, 1 won't fix, 1 moved to code-simplify
 - [ ] /sdlc:code-simplify
 
 ## Test evidence
@@ -85,3 +85,8 @@ Spec: [spec.md](spec.md)
 - 2026-12-11 · checkpoint (Preview) · `ANTHROPIC_API_KEY` set in Vercel (Secret, Production + Preview), push of `d81b338` → Vercel build success; Gal checked the chat on the Preview by hand → real answers about Gal (so `about-me.md` reached the server), Hebrew and English, off-topic declined. Checkpoint done
 - 2026-12-11 · /sdlc:test gap pass · test-engineer mapped every criterion and decision; 6 gaps closed: every 400 case never calls Claude (5 cases), failure logs hold no key and no question (5 reasons), timeout → `connection`, client built with the key only (default retries/timeout), two visitor messages in a row accepted, 4 more prompt rules. Mutation check: `maxRetries: 0` in `claude.ts` → "keeps the SDK's default retries and timeout" failed; code restored, `git diff` clean
 - 2026-12-11 · /sdlc:test GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 8 files / 164 tests passed
+- 2026-12-11 · review R1 RED/GREEN · unreadable `about-me.md`: 2 new tests failed (raw throw, cached failure) → route returns 502 + `Chat: about-me.md could not be read`, failed read not cached → pass
+- 2026-12-11 · review R2 RED/GREEN · "gives up after 20 seconds and retries once" failed → `timeout: 20_000, maxRetries: 1` → pass; spec decision and docs updated
+- 2026-12-11 · review R3 RED/GREEN · 2 `max_tokens` tests failed → warn `Chat: reply hit max_tokens`, reason `max_tokens` when no text → pass
+- 2026-12-11 · review R4 RED/GREEN · "never cuts an emoji in half" failed → drop a trailing high surrogate → pass
+- 2026-12-11 · review GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 8 files / 168 tests passed
