@@ -104,7 +104,7 @@ export default function ChatWidget() {
           id={dialogId}
           role="dialog"
           aria-label="Chat with Gal's assistant"
-          className="flex w-[85vw] h-[50vh] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xl sm:w-[380px] sm:h-[500px] dark:border-zinc-800 dark:bg-zinc-950"
+          className="flex w-[85vw] h-[50dvh] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xl sm:w-[380px] sm:h-[500px] dark:border-zinc-800 dark:bg-zinc-950"
         >
           <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
             <h2 className="font-semibold text-black dark:text-zinc-50">
