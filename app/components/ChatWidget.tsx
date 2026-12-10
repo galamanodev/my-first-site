@@ -10,6 +10,18 @@ const FIXED_REPLY =
 
 type Message = { role: "user" | "assistant"; text: string };
 
+// A new or reset conversation starts with just the welcome message.
+const INITIAL_MESSAGES: Message[] = [
+  { role: "assistant", text: WELCOME_MESSAGE },
+];
+
+// Visitor bubbles sit on the right in black; assistant bubbles on the left in grey.
+const BUBBLE_STYLES: Record<Message["role"], string> = {
+  user: "self-end bg-black text-white dark:bg-white dark:text-black",
+  assistant:
+    "self-start bg-zinc-100 text-black dark:bg-zinc-800 dark:text-zinc-50",
+};
+
 function ChatIcon() {
   return (
     <svg
@@ -45,9 +57,7 @@ function CloseIcon() {
 
 export default function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([
-    { role: "assistant", text: WELCOME_MESSAGE },
-  ]);
+  const [messages, setMessages] = useState(INITIAL_MESSAGES);
   const [input, setInput] = useState("");
   const listEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -66,7 +76,7 @@ export default function ChatWidget() {
   // renders, so the Escape effect below can safely call it without listing it.
   function close() {
     setIsOpen(false);
-    setMessages([{ role: "assistant", text: WELCOME_MESSAGE }]);
+    setMessages(INITIAL_MESSAGES);
     setInput("");
     // The panel is about to disappear, so give focus back to the button that opens it.
     toggleRef.current?.focus();
@@ -127,11 +137,7 @@ export default function ChatWidget() {
                 <li
                   key={index}
                   data-role={message.role}
-                  className={
-                    message.role === "user"
-                      ? "max-w-[80%] self-end rounded-2xl bg-black px-3 py-2 break-words text-white dark:bg-white dark:text-black"
-                      : "max-w-[80%] self-start rounded-2xl bg-zinc-100 px-3 py-2 break-words text-black dark:bg-zinc-800 dark:text-zinc-50"
-                  }
+                  className={`max-w-[80%] rounded-2xl px-3 py-2 break-words ${BUBBLE_STYLES[message.role]}`}
                 >
                   {message.text}
                 </li>
