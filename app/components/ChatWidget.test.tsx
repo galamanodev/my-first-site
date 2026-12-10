@@ -395,6 +395,19 @@ describe("ChatWidget", () => {
     ]);
   });
 
+  test("a 502 upstream_error answer (Claude failed) shows the generic error", async () => {
+    render(<ChatWidget />);
+    openChat();
+    serverAnswers(502, { error: "upstream_error" });
+    startSending("Hello");
+    await screen.findByText(GENERIC_ERROR);
+    expect(messageTexts()).toEqual([
+      WELCOME,
+      "Hello",
+      `Error: ${GENERIC_ERROR}`,
+    ]);
+  });
+
   test("a 400 invalid_request answer shows the generic error", async () => {
     render(<ChatWidget />);
     openChat();

@@ -61,7 +61,7 @@ Spec: [spec.md](spec.md)
 
 - [x] /sdlc:spec: approved 2026-12-10 after 6 questions (model chosen before)
 - [x] /sdlc:plan: 4 tasks + checkpoint
-- [x] /sdlc:build: tasks 1–3 of 4 done
+- [x] /sdlc:build: all 4 tasks done
 - [ ] /sdlc:test
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
@@ -77,3 +77,5 @@ Spec: [spec.md](spec.md)
 - 2026-12-10 · task 3 RED · `npx vitest run app/lib/claude.test.ts app/api/chat/route.test.ts` → 2 files failed: cannot find module `../../lib/claude` (expected, not written yet)
 - 2026-12-10 · task 3 GREEN · `npm run check` → lint clean, typecheck ok (SDK names checked by the compiler), prettier ok, 8 files / 145 tests passed. The SDK is mocked in every test; no key, no real call
 - 2026-12-10 · task 3 no-key check · `npm run dev` without `ANTHROPIC_API_KEY`, `curl` POST → `502 {"error":"upstream_error"}`, log `Chat: ANTHROPIC_API_KEY is not set`; dev server stopped
+- 2026-12-10 · task 4 · new widget test "a 502 upstream_error answer (Claude failed) shows the generic error" passes on the existing PR 3 code (a guard). Mutation check: mapping every non-ok answer to the too-long message → the test failed; code restored, `git diff` clean
+- 2026-12-10 · task 4 GREEN · `docs/chatbot.md`: PR 4 ✅, API key guide (Console, spend limit, `.env.local`, Vercel env + redeploy, log lines), Hebrew/English manual check added; `npm run check` → lint clean, typecheck ok, prettier ok, 8 files / 146 tests passed
