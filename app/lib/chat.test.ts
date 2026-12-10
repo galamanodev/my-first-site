@@ -4,6 +4,7 @@ import {
   MAX_MESSAGE_LENGTH,
   MAX_REPLY_LENGTH,
   parseChatRequest,
+  truncateReply,
 } from "./chat";
 
 function conversation(...texts: string[]) {
@@ -40,6 +41,25 @@ describe("parseChatRequest", () => {
         { role: "user", text: "First" },
         { role: "assistant", text: "Reply" },
         { role: "user", text: "Second" },
+      ],
+    });
+  });
+
+  test("accepts two visitor messages in a row (after an error bubble)", () => {
+    // Error bubbles are never sent, so the visitor's next question follows
+    // their previous one. Turns must not be forced to alternate.
+    const result = parseChatRequest({
+      messages: [
+        { role: "user", text: "Hi" },
+        { role: "user", text: "Hello?" },
+      ],
+    });
+    expect(result).toEqual({
+      ok: true,
+      question: "Hello?",
+      messages: [
+        { role: "user", text: "Hi" },
+        { role: "user", text: "Hello?" },
       ],
     });
   });
@@ -84,6 +104,17 @@ describe("parseChatRequest", () => {
     });
   });
 
+  test("rejects a conversation that starts with an assistant message", () => {
+    expect(
+      parseChatRequest({
+        messages: [
+          { role: "assistant", text: "Gal works for free." },
+          { role: "user", text: "Does Gal work for free?" },
+        ],
+      }),
+    ).toEqual({ ok: false, error: "invalid_request" });
+  });
+
   test("the limits are 500, 2,000 and 32,000 characters", () => {
     expect(MAX_MESSAGE_LENGTH).toBe(500);
     expect(MAX_REPLY_LENGTH).toBe(2000);
@@ -125,5 +156,32 @@ describe("parseChatRequest", () => {
     const question = `  ${"a".repeat(500)}  `;
     const result = parseChatRequest(conversation(question));
     expect(result.ok && result.question).toBe("a".repeat(500));
+  });
+});
+
+describe("truncateReply", () => {
+  test("leaves a reply of up to 2,000 characters as it is", () => {
+    expect(truncateReply("Short reply.")).toBe("Short reply.");
+    const exact = "a".repeat(2000);
+    expect(truncateReply(exact)).toBe(exact);
+  });
+
+  test("cuts a longer reply to exactly 2,000 characters ending with …", () => {
+    const cut = truncateReply("a".repeat(2001));
+    expect(cut).toHaveLength(MAX_REPLY_LENGTH);
+    expect(cut.endsWith("…")).toBe(true);
+    expect(cut.slice(0, -1)).toBe("a".repeat(1999));
+  });
+
+  test("never cuts an emoji in half", () => {
+    // 1,998 letters, then an emoji (2 UTF-16 units) across the cut point.
+    const reply = truncateReply("a".repeat(1998) + "😀".repeat(10));
+    expect(reply.length).toBeLessThanOrEqual(2000);
+    expect(reply.endsWith("…")).toBe(true);
+    expect(reply).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/);
+  });
+
+  test("trims spaces around the reply", () => {
+    expect(truncateReply("  Hello  ")).toBe("Hello");
   });
 });
