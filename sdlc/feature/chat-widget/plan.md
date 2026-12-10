@@ -55,7 +55,7 @@ Spec: [spec.md](spec.md)
 
 - [x] /sdlc:spec: approved 2026-12-09 after 6 questions
 - [x] /sdlc:plan: 4 tasks
-- [x] /sdlc:build: tasks 1–3 of 4 done
+- [x] /sdlc:build: all 4 tasks done
 - [ ] /sdlc:test
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
@@ -70,3 +70,6 @@ Spec: [spec.md](spec.md)
 - 2026-12-10 · task 3 RED · `npx vitest run app/components/ChatWidget.test.tsx` → 5 failed (expected: no Escape handling, no reset, no focus), 13 passed ("Escape does nothing while closed" passes already: it guards against a listener left on while closed)
 - 2026-12-10 · task 3 GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 4 files / 45 tests passed (6 new)
 - Task 3 also moved the scroll anchor out of the `<ul>` into a `<div>` after it (Task 2 had left an empty `<li role="presentation">` inside the list).
+- 2026-12-10 · checkpoint · manual check by Gal on the Vercel preview of a4d3a42 (desktop): focus on open, send with Send and Enter, close with X / floating button / Escape each resets to the welcome message, Escape while closed does nothing → passed
+- 2026-12-10 · task 4 manual · `npm run dev`, measured `[role=dialog]` in the browser: 1280×800 → 380×500, above the floating button; 375×812 → 319×406 (85% × 50%), page still visible above it; closed floating button does not cover the guessing game (button top 740px, game bottom 493px) → passed. The sizes were already in `ChatWidget.tsx` from Task 1, so no code change.
+- 2026-12-10 · task 4 · `npm run check` → lint clean, typecheck ok, prettier ok, 4 files / 45 tests passed
