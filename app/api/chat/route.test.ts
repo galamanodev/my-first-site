@@ -39,6 +39,16 @@ describe("POST /api/chat", () => {
     expect(await response.json()).toEqual({ error: "invalid_request" });
   });
 
+  test("accepts a question of exactly 500 characters", async () => {
+    const question = "a".repeat(500);
+    const response = await POST(
+      chatRequest(
+        JSON.stringify({ messages: [{ role: "user", text: question }] }),
+      ),
+    );
+    expect(response.status).toBe(200);
+  });
+
   test("returns 400 too_long for a question over 500 characters", async () => {
     const response = await POST(
       chatRequest(

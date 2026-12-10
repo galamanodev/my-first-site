@@ -64,7 +64,7 @@ Spec: [spec.md](spec.md)
 - [x] /sdlc:spec: approved 2026-12-10 after 7 questions
 - [x] /sdlc:plan: 4 tasks + checkpoint
 - [x] /sdlc:build: all 4 tasks done
-- [ ] /sdlc:test
+- [x] /sdlc:test: 13 criteria + decisions mapped; 3 weak spots and 4 gaps closed with 7 tests (incl. the late-reply race); 2 key tests proven by mutation; Slow 3G manual
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
 
@@ -81,3 +81,6 @@ Spec: [spec.md](spec.md)
 - 2026-12-10 · task 4 GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 6 files / 98 tests passed (6 new), no unhandled errors
 - 2026-12-10 · checkpoint (Claude) · `npm run dev`, real requests with `curl` to `/api/chat`: valid → 200 echo reply (trimmed); body `nope` → 400 invalid_request; `{"messages":[]}` → 400 invalid_request; 501 characters → 400 too_long; GET → 405. In the browser: typed a question and pressed the real Enter key → `POST /api/chat` 200, reply shown, input `maxLength` 500. `npm run check` → 6 files / 98 tests passed
 - 2026-12-10 · checkpoint (Gal) · manual check on the Vercel preview of e436622 with DevTools "Slow 3G": echo reply, `…` bubble with Send disabled, Escape while waiting cancels the request (canceled in Network) and reopening shows only the welcome → passed
+- 2026-12-10 · /sdlc:test · test-engineer gap pass: gaps = Content-Type header, late reply from a closed conversation ending the new one's wait (race, no bug but untested), unmount abort, exactly-500 at the route, too_long bubble left out of history; weak = message ids (duplicate keys only warn), error style, invalid_request. Added 7 tests; all pass on the existing code (no bug found)
+- 2026-12-10 · /sdlc:test mutation check · guard changed to `requestRef.current?.signal.aborted` → 3 failed (incl. the new race test); key changed to `message.text` → 1 failed (the new duplicate-key test); code restored, `git diff` clean for `ChatWidget.tsx`
+- 2026-12-10 · /sdlc:test GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 6 files / 105 tests passed

@@ -473,6 +473,85 @@ describe("ChatWidget", () => {
     expect(sendButton().disabled).toBe(false);
   });
 
+  test("sends JSON with a Content-Type header and only the messages", async () => {
+    render(<ChatWidget />);
+    openChat();
+    await send("Hello");
+    const init = fetchMock.mock.calls[0][1] as RequestInit;
+    expect(init.headers).toEqual({ "Content-Type": "application/json" });
+    expect(Object.keys(JSON.parse(init.body as string))).toEqual(["messages"]);
+  });
+
+  test("a late reply from a closed conversation does not end the new one's wait", async () => {
+    render(<ChatWidget />);
+    openChat();
+    const releaseFirst = holdNextReply(); // ignores the abort, answers late
+    startSending("First");
+    pressEscape();
+    openChat();
+    const releaseSecond = holdNextReply();
+    startSending("Second");
+    await releaseFirst();
+    // Still waiting for "Second"; the late "First" reply was dropped.
+    expect(screen.getByText("…")).toBeDefined();
+    expect(sendButton().disabled).toBe(true);
+    expect(messageTexts()).toEqual([
+      WELCOME,
+      "Second",
+      "…Gal's assistant is typing",
+    ]);
+    await releaseSecond();
+    expect(messageTexts()).toEqual([WELCOME, "Second", replyTo("Second")]);
+  });
+
+  test("each message gets its own key (React reports no duplicate keys)", async () => {
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+    render(<ChatWidget />);
+    openChat();
+    await send("Hi");
+    startSending("Hi");
+    await vi.waitFor(() => expect(screen.queryByText("…")).toBeNull());
+    const keyWarnings = consoleError.mock.calls.filter((args) =>
+      String(args[0]).includes("same key"),
+    );
+    expect(keyWarnings).toEqual([]);
+    consoleError.mockRestore();
+  });
+
+  test("an error bubble uses the error style, other bubbles don't", async () => {
+    render(<ChatWidget />);
+    openChat();
+    serverAnswers(500, {});
+    startSending("Hello");
+    const bubble = await screen.findByText(GENERIC_ERROR);
+    expect(bubble.className).toContain("bg-red-50");
+    expect(screen.getByText("Hello").className).not.toContain("bg-red-50");
+  });
+
+  test("too-long error bubbles are not sent in the next request", async () => {
+    render(<ChatWidget />);
+    openChat();
+    serverAnswers(400, { error: "too_long" });
+    startSending("Hello");
+    await screen.findByText(TOO_LONG_ERROR);
+    await send("Shorter");
+    expect(sentMessages(1)).toEqual([
+      { role: "user", text: "Hello" },
+      { role: "user", text: "Shorter" },
+    ]);
+  });
+
+  test("unmounting while waiting aborts the request", () => {
+    const { unmount } = render(<ChatWidget />);
+    openChat();
+    holdNextReplyUntilAborted();
+    startSending("Hello");
+    unmount();
+    expect(sentSignal(0)?.aborted).toBe(true);
+  });
+
   test("Escape does nothing while closed", () => {
     render(<ChatWidget />);
     pressEscape();
