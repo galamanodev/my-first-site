@@ -63,7 +63,7 @@ Spec: [spec.md](spec.md)
 
 - [x] /sdlc:spec: approved 2026-12-10 after 7 questions
 - [x] /sdlc:plan: 4 tasks + checkpoint
-- [x] /sdlc:build: task 1 of 4 done
+- [x] /sdlc:build: tasks 1–2 of 4 done
 - [ ] /sdlc:test
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
@@ -72,3 +72,6 @@ Spec: [spec.md](spec.md)
 
 - 2026-12-10 · task 1 RED · `npx vitest run app/lib/chat.test.ts app/api/chat/route.test.ts` → 2 files failed: cannot resolve `./chat` / `./route` (expected, not written yet)
 - 2026-12-10 · task 1 GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 6 files / 78 tests passed (24 new: 20 in `chat.test.ts`, 4 in `route.test.ts`)
+- 2026-12-10 · task 2 RED · `npx vitest run app/components/ChatWidget.test.tsx` (fetch mocked) → 17 failed (expected: the window still answered locally, no fetch, no `…`, no `maxLength`), 17 passed
+- 2026-12-10 · task 2 GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 6 files / 85 tests passed. PR 2 tests that check a reply now wait for it (`findBy`); the PR 2 "5000-character message" test became "a 500-character message is shown in full" (the limit is new in this PR). Message ids are checked by behavior only ("the same message twice stays two separate messages"); the key itself is not observable in the DOM.
+- Task 2 fix in the test itself: "the same message twice" first waited for 5 list items, which the `…` bubble satisfied; it now waits for the `…` to disappear.
