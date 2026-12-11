@@ -58,7 +58,7 @@ Spec: [spec.md](spec.md)
 
 - [x] /sdlc:spec: approved 2026-12-11 after 5 questions
 - [x] /sdlc:plan: 4 tasks + checkpoint
-- [x] /sdlc:build: tasks 1–3 done
+- [x] /sdlc:build: all 4 tasks done
 - [ ] /sdlc:test
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
@@ -71,3 +71,4 @@ Spec: [spec.md](spec.md)
 - 2026-12-11 · task 2 GREEN · `askServer` checks `status === 429` before reading the body → `RATE_LIMIT_ERROR` bubble; `npm run check` → lint clean, typecheck ok, prettier ok, 9 files / 209 tests passed
 - 2026-12-11 · task 3 RED · the request-params test expects `cache_control: { type: "ephemeral" }` → failed (expected)
 - 2026-12-11 · task 3 GREEN · top-level `cache_control` added to the `messages.stream` request (typecheck accepts it: `MessageCreateParamsBase.cache_control`); `npm run check` → lint clean, typecheck ok, prettier ok, 9 files / 209 tests passed
+- 2026-12-11 · task 4 · `docs/chatbot.md`: "הגבלת קצב ב-Vercel Firewall" step by step (path `/api/chat`, Fixed Window 60s, 10 requests, IP, 429, Publish; applies to Production), the defence-layers table updated, PR 6 ✅, 2 manual checks, CI table row for PR 6; `npm run check` → lint clean, typecheck ok, prettier ok, 9 files / 209 tests passed
