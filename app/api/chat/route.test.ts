@@ -258,6 +258,16 @@ describe("POST /api/chat", () => {
       {},
     ],
     [
+      "conversation of 21 messages",
+      {
+        messages: Array.from({ length: 21 }, (_, i) => ({
+          role: i % 2 === 0 ? "user" : "assistant",
+          text: `m${i}`,
+        })),
+      },
+      {},
+    ],
+    [
       "conversation that starts with the assistant",
       {
         messages: [
@@ -361,5 +371,40 @@ describe("POST /api/chat", () => {
     visitor.abort();
     await expect(reader.read()).rejects.toThrow();
     expect(consoleError).not.toHaveBeenCalled();
+  });
+
+  test("a conversation of exactly 20 messages reaches Claude", async () => {
+    const messages = [
+      { role: "user", text: "First" },
+      ...Array.from({ length: 19 }, (_, i) => ({
+        role: i % 2 === 0 ? "user" : "assistant",
+        text: `m${i}`,
+      })),
+    ];
+    const response = await POST(chatRequest(JSON.stringify({ messages })));
+    expect(response.status).toBe(200);
+    expect(streamClaudeMock.mock.calls[0][0]).toHaveLength(20);
+  });
+
+  test("a long Hebrew conversation within every limit is accepted (bytes are not characters)", async () => {
+    // 19 messages at their limits (the visitor's 500, the bot's 2,000): about
+    // 23,000 characters, but about 46,000 bytes, since a Hebrew letter is 2
+    // bytes in UTF-8. Content-Length counts bytes.
+    const messages = Array.from({ length: 19 }, (_, i) => ({
+      role: i % 2 === 0 ? "user" : "assistant",
+      text: "ש".repeat(i % 2 === 0 ? 500 : 2000),
+    }));
+    const body = JSON.stringify({ messages });
+    const response = await POST(
+      new Request("http://localhost/api/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Content-Length": String(Buffer.byteLength(body)),
+        },
+        body,
+      }),
+    );
+    expect(response.status).toBe(200);
   });
 });

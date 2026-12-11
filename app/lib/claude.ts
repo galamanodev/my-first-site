@@ -126,8 +126,16 @@ export async function streamClaude(
         max_tokens: MAX_TOKENS,
         // Simple questions about a CV need little thinking: cheaper and faster.
         output_config: { effort: "low" },
-        system,
+        // Cache mark on the instructions + about-me.md: they stay cached even
+        // after a long conversation is trimmed, and every visitor shares them.
+        system: [
+          { type: "text", text: system, cache_control: { type: "ephemeral" } },
+        ],
         messages: messages.map(({ role, text }) => ({ role, content: text })),
+        // Second cache mark, at the end: the conversation so far is kept for
+        // 5 minutes, so the next question in the same chat reads it (with the
+        // instructions) for a tenth of the price.
+        cache_control: { type: "ephemeral" },
       },
       { signal },
     ),

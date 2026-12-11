@@ -386,6 +386,17 @@ describe("ChatWidget", () => {
 
   const GENERIC_ERROR = "Sorry, something went wrong. Please try again.";
   const TOO_LONG_ERROR = "Your message is too long (max 500 characters).";
+  const RATE_LIMIT_ERROR =
+    "You're sending messages too quickly. Please wait a minute and try again.";
+
+  // Like the Vercel Firewall: 429 with its own HTML page, not JSON.
+  function firewallBlocks() {
+    fetchMock.mockResolvedValueOnce({
+      ok: false,
+      status: 429,
+      json: () => Promise.reject(new SyntaxError("Unexpected token <")),
+    });
+  }
 
   function serverAnswers(status: number, body: object) {
     fetchMock.mockResolvedValueOnce({
@@ -825,6 +836,75 @@ describe("ChatWidget", () => {
     expect(bubble.getAttribute("aria-busy")).toBe("true");
     await stream.fail();
     expect(bubble.getAttribute("aria-busy")).toBe("false");
+  });
+
+  test("a long conversation sends only its last messages, starting with a visitor message", async () => {
+    render(<ChatWidget />);
+    openChat();
+    for (let i = 1; i <= 11; i++) await send(`Q${i}`);
+    // Before Q11 there were 20 messages (Q1–Q10 and their replies). With Q11
+    // that is 21; the last 20 would start with a reply, so it is dropped too.
+    const sent = sentMessages(10);
+    expect(sent).toHaveLength(19);
+    expect(sent[0]).toEqual({ role: "user", text: "Q2" });
+    expect(sent.at(-1)).toEqual({ role: "user", text: "Q11" });
+  });
+
+  test("error bubbles are not counted: with an error in the middle, exactly 20 messages are sent", async () => {
+    render(<ChatWidget />);
+    openChat();
+    serverAnswers(500, {});
+    startSending("Q1");
+    await screen.findByText(GENERIC_ERROR);
+    for (let i = 2; i <= 11; i++) await send(`Q${i}`);
+    // Q1 (no reply, an error bubble instead), Q2–Q10 with replies, then Q11:
+    // 20 messages once the error bubble and the welcome are left out.
+    const sent = sentMessages(10);
+    expect(sent).toHaveLength(20);
+    expect(sent[0]).toEqual({ role: "user", text: "Q1" });
+    expect(sent.at(-1)).toEqual({ role: "user", text: "Q11" });
+    expect(sent.map((m) => m.text)).not.toContain(GENERIC_ERROR);
+    expect(sent.map((m) => m.text)).not.toContain(WELCOME);
+  });
+
+  test("the screen still shows the whole conversation", async () => {
+    render(<ChatWidget />);
+    openChat();
+    for (let i = 1; i <= 11; i++) await send(`Q${i}`);
+    // The welcome message, 11 questions and 11 replies.
+    expect(messageTexts()).toHaveLength(23);
+    expect(messageTexts()[1]).toBe("Q1");
+  });
+
+  test("a 429 answer (too many messages) shows the slow-down bubble", async () => {
+    render(<ChatWidget />);
+    openChat();
+    firewallBlocks();
+    startSending("Hello");
+    await screen.findByText(RATE_LIMIT_ERROR);
+    expect(messageTexts()).toEqual([
+      WELCOME,
+      "Hello",
+      `Error: ${RATE_LIMIT_ERROR}`,
+    ]);
+    const bubble = screen.getByText(RATE_LIMIT_ERROR).closest("li")!;
+    expect(bubble.getAttribute("data-kind")).toBe("error");
+    expect(bubble.className).toContain("bg-red-50");
+  });
+
+  test("after a 429, Send opens again and the bubble is not sent next time", async () => {
+    render(<ChatWidget />);
+    openChat();
+    firewallBlocks();
+    startSending("Hello");
+    await screen.findByText(RATE_LIMIT_ERROR);
+    type("Again");
+    expect(sendButton().disabled).toBe(false);
+    await send("Again");
+    expect(sentMessages(1)).toEqual([
+      { role: "user", text: "Hello" },
+      { role: "user", text: "Again" },
+    ]);
   });
 
   test("Escape does nothing while closed", () => {

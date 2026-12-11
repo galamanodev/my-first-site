@@ -1,4 +1,5 @@
 import {
+  MAX_BODY_BYTES,
   MAX_BODY_LENGTH,
   parseChatRequest,
   fitReplyChunk,
@@ -68,9 +69,10 @@ function replyStream(chunks: ReplyChunks, visitor: AbortSignal) {
 // never reaches Claude (and never costs money).
 export async function POST(request: Request) {
   // Refuse an oversized body before reading it, when the size is announced
-  // up front, and again after reading it, since the header can be missing.
+  // up front (in bytes), and again after reading it (in characters), since
+  // the header can be missing.
   const announced = Number(request.headers.get("content-length"));
-  if (announced > MAX_BODY_LENGTH) return invalidRequest();
+  if (announced > MAX_BODY_BYTES) return invalidRequest();
 
   const raw = await request.text();
   if (raw.length > MAX_BODY_LENGTH) return invalidRequest();
