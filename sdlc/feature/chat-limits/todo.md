@@ -4,4 +4,4 @@
 - [x] Task 2: הודעה ברורה כשנחסמים
 - [x] Task 3: Prompt caching
 - [x] Task 4: מדריך ה-Firewall ותיעוד
-- [ ] Checkpoint: בדיקה ידנית (caching מקומית באישור; Firewall מול ה-Production אחרי שגל מגדיר את הכלל)
+- [x] Checkpoint: בדיקה ידנית (caching מקומית באישור; Firewall מול ה-Production אחרי שגל מגדיר את הכלל)
