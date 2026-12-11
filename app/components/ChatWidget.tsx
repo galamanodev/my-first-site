@@ -149,8 +149,9 @@ export default function ChatWidget() {
   const dialogId = useId();
 
   const trimmedInput = input.trim();
-  // The … bubble shows only until the reply's first piece of text arrives.
-  const showDots = isWaiting && !messages.some((message) => message.streaming);
+  // A reply is streaming in. The … bubble shows only until its first piece.
+  const isStreaming = messages.some((message) => message.streaming);
+  const showDots = isWaiting && !isStreaming;
 
   // Keep the newest message (or the … bubble) in view, also as a reply grows.
   useEffect(() => {
@@ -275,6 +276,8 @@ export default function ChatWidget() {
           <div
             role="log"
             aria-label="Conversation"
+            // Busy while a reply streams in, so it is read once, when complete.
+            aria-busy={isStreaming}
             className="flex-1 overflow-y-auto p-4"
           >
             <ul className="flex flex-col gap-2">

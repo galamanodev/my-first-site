@@ -802,6 +802,19 @@ describe("ChatWidget", () => {
     await stream.end();
   });
 
+  test("the conversation log is aria-busy while a reply streams in", async () => {
+    render(<ChatWidget />);
+    openChat();
+    const log = screen.getByRole("log", { name: "Conversation" });
+    expect(log.getAttribute("aria-busy")).toBe("false");
+    const stream = holdNextStream();
+    startSending("Hello");
+    await stream.push("Gal ");
+    expect(log.getAttribute("aria-busy")).toBe("true");
+    await stream.end();
+    expect(log.getAttribute("aria-busy")).toBe("false");
+  });
+
   test("a broken stream's bubble ends aria-busy false", async () => {
     render(<ChatWidget />);
     openChat();
