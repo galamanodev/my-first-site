@@ -210,6 +210,51 @@ describe("streamClaude", () => {
     expect(abort).not.toHaveBeenCalled();
   });
 
+  // A stream that sends these events and then goes silent, without ending.
+  function claudeStalls(events: object[]) {
+    const abort = vi.fn();
+    stream.mockReturnValueOnce({
+      abort,
+      async *[Symbol.asyncIterator]() {
+        for (const event of events) yield event;
+        await new Promise(() => {});
+      },
+    });
+    return abort;
+  }
+
+  test("Claude going silent for 15 seconds mid-reply is a timeout, and stops Claude", async () => {
+    vi.useFakeTimers();
+    try {
+      const abort = claudeStalls([text("Gal ")]);
+      const result = await streamClaude(MESSAGES, SYSTEM);
+      if (!result.ok) throw new Error("expected ok");
+      await result.chunks.next(); // "Gal "
+      const failure = result.chunks.next().catch((e: unknown) => e);
+      await vi.advanceTimersByTimeAsync(14_999);
+      expect(abort).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      expect((await failure) as ClaudeStreamError).toMatchObject({
+        reason: "timeout",
+      });
+      expect(abort).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("Claude going silent before any text returns timeout", async () => {
+    vi.useFakeTimers();
+    try {
+      claudeStalls([thinking()]);
+      const pending = streamClaude(MESSAGES, SYSTEM);
+      await vi.advanceTimersByTimeAsync(15_000);
+      expect(await pending).toEqual({ ok: false, reason: "timeout" });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   test("a missing ANTHROPIC_API_KEY fails without calling Claude", async () => {
     vi.stubEnv("ANTHROPIC_API_KEY", "");
     expect(await streamClaude(MESSAGES, SYSTEM)).toEqual({

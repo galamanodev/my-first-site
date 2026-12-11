@@ -83,18 +83,19 @@ ANTHROPIC_API_KEY=המפתח-שהעתקת
 
 השרת רושם שורה אחת לכל כישלון, **בלי** השאלה ובלי המפתח. מבקר שסוגר את החלון באמצע תשובה הוא לא כישלון: Claude נעצר ושום דבר לא נרשם.
 
-| שורה ב-Logs                                  | מה זה אומר                                                                                                           |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `Chat: ANTHROPIC_API_KEY is not set`         | המפתח לא מוגדר, או שלא הייתה פריסה מחדש אחרי שהוספת אותו                                                             |
-| `Chat: Claude request failed (401)`          | המפתח לא נכון או נמחק                                                                                                |
-| `Chat: Claude request failed (429)`          | יותר מדי בקשות בבת אחת — לחכות קצת                                                                                   |
-| `Chat: Claude request failed (400)` או `403` | לבדוק ב-Console שיש קרדיט ושלא הגעת לתקרת ההוצאה                                                                     |
-| `Chat: Claude request failed (refusal)`      | Claude סירב לענות על השאלה (נדיר)                                                                                    |
-| `Chat: Claude request failed (connection)`   | בעיית רשת בין השרת ל-Anthropic, או ש-Claude לא ענה תוך 20 שניות (גם אחרי ניסיון חוזר אחד)                            |
-| `Chat: Claude request failed (max_tokens)`   | נגמר המקום לתשובה (1024 טוקנים) לפני שנכתב טקסט                                                                      |
-| `Chat: reply hit max_tokens`                 | התשובה נחתכה באמצע אבל נשלחה. אם זה חוזר הרבה, להעלות את `MAX_TOKENS` ב-`app/lib/claude.ts`                          |
-| `Chat: Claude stream failed (connection)`    | התשובה התחילה להגיע ונעצרה באמצע (גם `refusal` או קוד סטטוס במקום `connection`). המבקר רואה את מה שהגיע + בועת שגיאה |
-| `Chat: about-me.md could not be read`        | הקובץ `content/about-me.md` לא הגיע לשרת. לבדוק את `outputFileTracingIncludes` ב-`next.config.ts`                    |
+| שורה ב-Logs                                  | מה זה אומר                                                                                                                                                                                                     |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Chat: ANTHROPIC_API_KEY is not set`         | המפתח לא מוגדר, או שלא הייתה פריסה מחדש אחרי שהוספת אותו                                                                                                                                                       |
+| `Chat: Claude request failed (401)`          | המפתח לא נכון או נמחק                                                                                                                                                                                          |
+| `Chat: Claude request failed (429)`          | יותר מדי בקשות בבת אחת — לחכות קצת                                                                                                                                                                             |
+| `Chat: Claude request failed (400)` או `403` | לבדוק ב-Console שיש קרדיט ושלא הגעת לתקרת ההוצאה                                                                                                                                                               |
+| `Chat: Claude request failed (refusal)`      | Claude סירב לענות על השאלה (נדיר)                                                                                                                                                                              |
+| `Chat: Claude request failed (connection)`   | בעיית רשת בין השרת ל-Anthropic, או ש-Claude לא ענה תוך 20 שניות (גם אחרי ניסיון חוזר אחד)                                                                                                                      |
+| `Chat: Claude request failed (max_tokens)`   | נגמר המקום לתשובה (1024 טוקנים) לפני שנכתב טקסט                                                                                                                                                                |
+| `Chat: reply hit max_tokens`                 | התשובה נחתכה באמצע אבל נשלחה. אם זה חוזר הרבה, להעלות את `MAX_TOKENS` ב-`app/lib/claude.ts`                                                                                                                    |
+| `Chat: Claude stream failed (connection)`    | התשובה התחילה להגיע ונעצרה באמצע (גם `refusal` או קוד סטטוס במקום `connection`). המבקר רואה את מה שהגיע + בועת שגיאה                                                                                           |
+| `Chat: Claude stream failed (timeout)`       | Claude הפסיק לשלוח באמצע תשובה (או לפני המילה הראשונה) למשך 15 שניות. השרת עצר אותו; המבקר רואה את מה שהגיע + בועת שגיאה (או שגיאה כללית אם עוד לא הגיע כלום, ואז השורה היא `Claude request failed (timeout)`) |
+| `Chat: about-me.md could not be read`        | הקובץ `content/about-me.md` לא הגיע לשרת. לבדוק את `outputFileTracingIncludes` ב-`next.config.ts`                                                                                                              |
 
 להחליף מודל: משנים את `MODEL` ב-`app/lib/claude.ts` (למשל ל-`claude-sonnet-5-5` לתשובות עשירות יותר, ביוקר יותר).
 

@@ -9,6 +9,9 @@ const MAX_TOKENS = 1024;
 // won't wait that long, and the server is billed while it waits.
 const TIMEOUT_MS = 20_000;
 const MAX_RETRIES = 1;
+// TIMEOUT_MS only covers the wait for Claude to start answering. Once the
+// answer streams, Claude may go silent: give up after this long without a piece.
+const IDLE_TIMEOUT_MS = 15_000;
 
 // The reply, piece by piece. Calling return() stops Claude early.
 export type ReplyChunks = AsyncIterable<string> & {
@@ -17,7 +20,7 @@ export type ReplyChunks = AsyncIterable<string> & {
 };
 
 // `reason` is for the server log only: a status code, "refusal", "empty",
-// "max_tokens", "connection", "no_key" or "unknown". Never the question or the key.
+// "max_tokens", "connection", "timeout", "no_key" or "unknown". Never the question or the key.
 export type ClaudeStream =
   { ok: true; chunks: ReplyChunks } | { ok: false; reason: string };
 
@@ -40,15 +43,39 @@ function reasonFor(error: unknown): string {
 
 type MessageStream = ReturnType<Anthropic["messages"]["stream"]>;
 
+// The next stream event, or a "timeout" failure when none arrives in time.
+async function nextEvent<T>(
+  events: AsyncIterator<T>,
+): Promise<IteratorResult<T>> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const silence = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new ClaudeStreamError("timeout")),
+      IDLE_TIMEOUT_MS,
+    );
+  });
+  try {
+    return await Promise.race([events.next(), silence]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // The text of Claude's answer, piece by piece as it is written. Thinking and
 // leading blank pieces are skipped. Stopping early (the visitor left, or the
-// reply is long enough) aborts the request, so no more tokens are paid for.
+// reply is long enough), a failure or a silent Claude aborts the request, so
+// no more tokens are paid for.
 async function* textOf(stream: MessageStream) {
   let sawText = false;
   let stopReason: string | null = null;
   let finished = false;
+  const events: AsyncIterator<Anthropic.MessageStreamEvent> =
+    stream[Symbol.asyncIterator]();
   try {
-    for await (const event of stream) {
+    while (true) {
+      const next = await nextEvent(events);
+      if (next.done) break;
+      const event = next.value;
       if (event.type === "message_delta") {
         stopReason = event.delta.stop_reason;
       } else if (
@@ -62,7 +89,6 @@ async function* textOf(stream: MessageStream) {
     }
     finished = true;
   } catch (error) {
-    finished = true;
     throw new ClaudeStreamError(reasonFor(error));
   } finally {
     if (!finished) stream.abort();
