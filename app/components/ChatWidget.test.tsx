@@ -386,6 +386,17 @@ describe("ChatWidget", () => {
 
   const GENERIC_ERROR = "Sorry, something went wrong. Please try again.";
   const TOO_LONG_ERROR = "Your message is too long (max 500 characters).";
+  const RATE_LIMIT_ERROR =
+    "You're sending messages too quickly. Please wait a minute and try again.";
+
+  // Like the Vercel Firewall: 429 with its own HTML page, not JSON.
+  function firewallBlocks() {
+    fetchMock.mockResolvedValueOnce({
+      ok: false,
+      status: 429,
+      json: () => Promise.reject(new SyntaxError("Unexpected token <")),
+    });
+  }
 
   function serverAnswers(status: number, body: object) {
     fetchMock.mockResolvedValueOnce({
@@ -846,6 +857,36 @@ describe("ChatWidget", () => {
     // The welcome message, 11 questions and 11 replies.
     expect(messageTexts()).toHaveLength(23);
     expect(messageTexts()[1]).toBe("Q1");
+  });
+
+  test("a 429 answer (too many messages) shows the slow-down bubble", async () => {
+    render(<ChatWidget />);
+    openChat();
+    firewallBlocks();
+    startSending("Hello");
+    await screen.findByText(RATE_LIMIT_ERROR);
+    expect(messageTexts()).toEqual([
+      WELCOME,
+      "Hello",
+      `Error: ${RATE_LIMIT_ERROR}`,
+    ]);
+    const bubble = screen.getByText(RATE_LIMIT_ERROR).closest("li")!;
+    expect(bubble.getAttribute("data-kind")).toBe("error");
+  });
+
+  test("after a 429, Send opens again and the bubble is not sent next time", async () => {
+    render(<ChatWidget />);
+    openChat();
+    firewallBlocks();
+    startSending("Hello");
+    await screen.findByText(RATE_LIMIT_ERROR);
+    type("Again");
+    expect(sendButton().disabled).toBe(false);
+    await send("Again");
+    expect(sentMessages(1)).toEqual([
+      { role: "user", text: "Hello" },
+      { role: "user", text: "Again" },
+    ]);
   });
 
   test("Escape does nothing while closed", () => {

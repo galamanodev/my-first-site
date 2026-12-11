@@ -21,6 +21,9 @@ const WELCOME_MESSAGE =
   "Hi! I'm Gal's assistant. Ask me about his studies, skills, projects or experience.";
 const GENERIC_ERROR = "Sorry, something went wrong. Please try again.";
 const TOO_LONG_ERROR = `Your message is too long (max ${MAX_MESSAGE_LENGTH} characters).`;
+// The Vercel Firewall answers 429 when one address sends too many questions.
+const RATE_LIMIT_ERROR =
+  "You're sending messages too quickly. Please wait a minute and try again.";
 // Each message has a stable id (used as its React key). The welcome message and
 // error bubbles are part of the window, not of the conversation, so they are
 // never sent to the server. `streaming` is set on a reply while it arrives.
@@ -105,6 +108,8 @@ async function askServer(
       body: JSON.stringify({ messages: conversation }),
       signal,
     });
+    // Checked before reading the body: the Firewall's answer is not JSON.
+    if (response.status === 429) return RATE_LIMIT_ERROR;
     if (!response.ok || !response.body) {
       const data: Partial<ChatErrorResponse> = await response
         .json()
