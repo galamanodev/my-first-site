@@ -61,7 +61,7 @@ Spec: [spec.md](spec.md)
 - [x] /sdlc:build: all 4 tasks done
 - [x] /sdlc:test: 11 criteria + decisions mapped; 4 gaps closed, 5 manual with evidence
 - [x] /sdlc:review: 4 findings: 4 fixed
-- [ ] /sdlc:code-simplify
+- [x] /sdlc:code-simplify: nothing to simplify
 
 ## Test evidence
 
@@ -81,3 +81,4 @@ Spec: [spec.md](spec.md)
 - 2026-12-11 · review #3/#4 · docs: the Console cap is the real ceiling (rotating IPs); new `lastMessages` test for a cut inside a run of visitor messages → pass
 - 2026-12-11 · review GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 9 files / 213 tests passed
 - 2026-12-11 · review #1 real check (approved) · temporary script (outside the repo, deleted; prints only counts), same request shape as `claude.ts` (cache mark on `system` + top-level), two calls with **different** questions → call 1: cache_write 1552, cache_read 0; call 2: cache_write 11, cache_read 1542. The instructions are read from the cache even when the conversation differs (after a trim, or another visitor)
+- 2026-12-11 · /sdlc:code-simplify · start green: `npx vitest run` → 213 passed. The branch's code diff is small (constants, `lastMessages`, one 429 check, two cache marks); a shared constant for the two `{ type: "ephemeral" }` was declined (adds a jump, saves nothing). Nothing to simplify; no code changed
