@@ -827,6 +827,27 @@ describe("ChatWidget", () => {
     expect(bubble.getAttribute("aria-busy")).toBe("false");
   });
 
+  test("a long conversation sends only its last messages, starting with a visitor message", async () => {
+    render(<ChatWidget />);
+    openChat();
+    for (let i = 1; i <= 11; i++) await send(`Q${i}`);
+    // Before Q11 there were 20 messages (Q1–Q10 and their replies). With Q11
+    // that is 21; the last 20 would start with a reply, so it is dropped too.
+    const sent = sentMessages(10);
+    expect(sent).toHaveLength(19);
+    expect(sent[0]).toEqual({ role: "user", text: "Q2" });
+    expect(sent.at(-1)).toEqual({ role: "user", text: "Q11" });
+  });
+
+  test("the screen still shows the whole conversation", async () => {
+    render(<ChatWidget />);
+    openChat();
+    for (let i = 1; i <= 11; i++) await send(`Q${i}`);
+    // The welcome message, 11 questions and 11 replies.
+    expect(messageTexts()).toHaveLength(23);
+    expect(messageTexts()[1]).toBe("Q1");
+  });
+
   test("Escape does nothing while closed", () => {
     render(<ChatWidget />);
     pressEscape();

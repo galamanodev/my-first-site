@@ -10,6 +10,7 @@ import {
 } from "react";
 import {
   MAX_MESSAGE_LENGTH,
+  lastMessages,
   type ChatMessage,
   type ChatErrorResponse,
   type ChatRole,
@@ -36,11 +37,14 @@ const INITIAL_MESSAGES: Message[] = [
   { id: "welcome", role: "assistant", text: WELCOME_MESSAGE, kind: "welcome" },
 ];
 
-// What /api/chat receives: the conversation so far, as { role, text } only.
+// What /api/chat receives: the conversation so far, as { role, text } only,
+// and only its last messages (the screen keeps showing all of them).
 function toChatMessages(messages: Message[]): ChatMessage[] {
-  return messages
-    .filter((message) => !message.kind)
-    .map(({ role, text }) => ({ role, text }));
+  return lastMessages(
+    messages
+      .filter((message) => !message.kind)
+      .map(({ role, text }) => ({ role, text })),
+  );
 }
 
 // Visitor bubbles sit on the right in black; assistant bubbles on the left in grey.

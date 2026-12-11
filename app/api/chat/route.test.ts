@@ -258,6 +258,16 @@ describe("POST /api/chat", () => {
       {},
     ],
     [
+      "conversation of 21 messages",
+      {
+        messages: Array.from({ length: 21 }, (_, i) => ({
+          role: i % 2 === 0 ? "user" : "assistant",
+          text: `m${i}`,
+        })),
+      },
+      {},
+    ],
+    [
       "conversation that starts with the assistant",
       {
         messages: [

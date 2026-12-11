@@ -2,7 +2,9 @@ import { describe, expect, test } from "vitest";
 import {
   MAX_BODY_LENGTH,
   MAX_MESSAGE_LENGTH,
+  MAX_MESSAGES,
   MAX_REPLY_LENGTH,
+  lastMessages,
   parseChatRequest,
   fitReplyChunk,
 } from "./chat";
@@ -115,6 +117,27 @@ describe("parseChatRequest", () => {
     ).toEqual({ ok: false, error: "invalid_request" });
   });
 
+  // A conversation of `count` messages that starts and ends with the visitor.
+  function messagesOf(count: number) {
+    const rest = conversation(
+      ...Array.from({ length: count - 1 }, (_, i) => `m${i}`),
+    ).messages;
+    return [{ role: "user", text: "First" }, ...rest];
+  }
+
+  test("a conversation may have up to 20 messages", () => {
+    expect(MAX_MESSAGES).toBe(20);
+    const result = parseChatRequest({ messages: messagesOf(20) });
+    expect(result.ok && result.messages).toHaveLength(20);
+  });
+
+  test("rejects more than 20 messages as invalid_request", () => {
+    expect(parseChatRequest({ messages: messagesOf(21) })).toEqual({
+      ok: false,
+      error: "invalid_request",
+    });
+  });
+
   test("the limits are 500, 2,000 and 32,000 characters", () => {
     expect(MAX_MESSAGE_LENGTH).toBe(500);
     expect(MAX_REPLY_LENGTH).toBe(2000);
@@ -156,6 +179,40 @@ describe("parseChatRequest", () => {
     const question = `  ${"a".repeat(500)}  `;
     const result = parseChatRequest(conversation(question));
     expect(result.ok && result.question).toBe("a".repeat(500));
+  });
+});
+
+describe("lastMessages", () => {
+  const turns = (count: number) =>
+    Array.from({ length: count }, (_, i) => ({
+      role: (i % 2 === 0 ? "user" : "assistant") as "user" | "assistant",
+      text: `m${i}`,
+    }));
+
+  test("leaves a conversation of up to 20 messages as it is", () => {
+    const short = turns(5);
+    expect(lastMessages(short)).toEqual(short);
+  });
+
+  test("keeps the last 20 messages", () => {
+    // 21 messages: m0 (user) … m20 (user). The last 20 start with m1 (assistant).
+    const kept = lastMessages(turns(21).slice(0, 21));
+    expect(kept[kept.length - 1].text).toBe("m20");
+    expect(kept.length).toBeLessThanOrEqual(20);
+  });
+
+  test("drops a leading assistant message, so it starts with the visitor", () => {
+    // The last 20 of 21 would start with m1, an assistant message.
+    const kept = lastMessages(turns(21));
+    expect(kept[0]).toEqual({ role: "user", text: "m2" });
+    expect(kept).toHaveLength(19);
+  });
+
+  test("keeps exactly 20 when they start with the visitor", () => {
+    // 22 messages: the last 20 start with m2 (user).
+    const kept = lastMessages(turns(22));
+    expect(kept).toHaveLength(20);
+    expect(kept[0].text).toBe("m2");
   });
 });
 

@@ -58,9 +58,12 @@ Spec: [spec.md](spec.md)
 
 - [x] /sdlc:spec: approved 2026-12-11 after 5 questions
 - [x] /sdlc:plan: 4 tasks + checkpoint
-- [ ] /sdlc:build
+- [x] /sdlc:build: task 1 done
 - [ ] /sdlc:test
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
 
 ## Test evidence
+
+- 2026-12-11 · task 1 RED · `npx vitest run app/lib/chat.test.ts app/api/chat/route.test.ts` → 7 failed (`MAX_MESSAGES` undefined, 21 messages accepted, `lastMessages is not a function`); widget "a long conversation sends only its last messages…" → 1 failed (expected)
+- 2026-12-11 · task 1 GREEN · `MAX_MESSAGES = 20` (server refuses more), `lastMessages` (last 20, a leading reply dropped), the window sends through it; `npm run check` → lint clean, typecheck ok, prettier ok, 9 files / 207 tests passed. Mutation check: keeping a leading reply → 2 tests failed; code restored
