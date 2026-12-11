@@ -5,6 +5,10 @@ export const MAX_MESSAGE_LENGTH = 500;
 // (from PR 4 every character of it is sent to Claude and paid for).
 export const MAX_REPLY_LENGTH = 2000;
 export const MAX_BODY_LENGTH = 32000;
+// The Content-Length header counts bytes, not characters: a Hebrew letter is
+// 2 bytes in UTF-8 and nothing is more than 3. So the header is checked
+// against 3 bytes per character, and the characters themselves after reading.
+export const MAX_BODY_BYTES = 3 * MAX_BODY_LENGTH;
 // Every message sent is paid for again with each question, so only the last
 // MAX_MESSAGES are sent (lastMessages) and the server refuses more.
 export const MAX_MESSAGES = 20;

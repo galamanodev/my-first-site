@@ -385,4 +385,26 @@ describe("POST /api/chat", () => {
     expect(response.status).toBe(200);
     expect(streamClaudeMock.mock.calls[0][0]).toHaveLength(20);
   });
+
+  test("a long Hebrew conversation within every limit is accepted (bytes are not characters)", async () => {
+    // 19 messages at their limits (the visitor's 500, the bot's 2,000): about
+    // 23,000 characters, but about 46,000 bytes, since a Hebrew letter is 2
+    // bytes in UTF-8. Content-Length counts bytes.
+    const messages = Array.from({ length: 19 }, (_, i) => ({
+      role: i % 2 === 0 ? "user" : "assistant",
+      text: "ש".repeat(i % 2 === 0 ? 500 : 2000),
+    }));
+    const body = JSON.stringify({ messages });
+    const response = await POST(
+      new Request("http://localhost/api/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Content-Length": String(Buffer.byteLength(body)),
+        },
+        body,
+      }),
+    );
+    expect(response.status).toBe(200);
+  });
 });

@@ -60,7 +60,7 @@ Spec: [spec.md](spec.md)
 - [x] /sdlc:plan: 4 tasks + checkpoint
 - [x] /sdlc:build: all 4 tasks done
 - [x] /sdlc:test: 11 criteria + decisions mapped; 4 gaps closed, 5 manual with evidence
-- [ ] /sdlc:review
+- [x] /sdlc:review: 4 findings: 4 fixed
 - [ ] /sdlc:code-simplify
 
 ## Test evidence
@@ -76,3 +76,8 @@ Spec: [spec.md](spec.md)
 - 2026-12-11 · checkpoint Firewall · Gal created and published the rule (path `/api/chat`, Fixed Window 60s, 10 requests, IP, 429); 11 quick POSTs to the Production site (approved) → #1–#10 `200` within 12s, #11 `429` at 12.1s. The 429 bubble is proven by the widget tests (the Production code is still PR 5 until merge). Checkpoint done
 - 2026-12-11 · /sdlc:test gap pass · test-engineer mapped every criterion and decision; 4 gaps closed: with an error bubble in the middle the window sends exactly 20 (filter before trimming), the 429 bubble uses the error style, "keeps the last 20" checks the exact messages (m4–m23), exactly 20 messages reach Claude through the route. Mutation check: trimming before filtering → the new widget test failed; code restored, `git diff` clean
 - 2026-12-11 · /sdlc:test GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 9 files / 211 tests passed
+- 2026-12-11 · review #2 RED/GREEN · "a long Hebrew conversation within every limit is accepted" (19 messages, ~23,000 characters, ~46,000 bytes, real Content-Length) failed with 400 → `MAX_BODY_BYTES = 3 * MAX_BODY_LENGTH` for the header, the character check unchanged → pass. Mutation check: header back to the character limit → the test failed; code restored
+- 2026-12-11 · review #1 RED/GREEN · the params test expects a second cache mark on `system` → failed → `system: [{ type: "text", text, cache_control }]` → pass; typecheck ok
+- 2026-12-11 · review #3/#4 · docs: the Console cap is the real ceiling (rotating IPs); new `lastMessages` test for a cut inside a run of visitor messages → pass
+- 2026-12-11 · review GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 9 files / 213 tests passed
+- 2026-12-11 · review #1 real check (approved) · temporary script (outside the repo, deleted; prints only counts), same request shape as `claude.ts` (cache mark on `system` + top-level), two calls with **different** questions → call 1: cache_write 1552, cache_read 0; call 2: cache_write 11, cache_read 1542. The instructions are read from the cache even when the conversation differs (after a trim, or another visitor)

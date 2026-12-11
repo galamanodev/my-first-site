@@ -83,10 +83,13 @@ describe("streamClaude", () => {
       model: "claude-haiku-5-5",
       max_tokens: 1024,
       output_config: { effort: "low" },
-      system: SYSTEM,
+      // Two cache marks: one on the instructions + about-me.md, kept even when
+      // the conversation is trimmed and shared by every visitor, and one at
+      // the end for the conversation so far.
+      system: [
+        { type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } },
+      ],
       messages: [{ role: "user", content: "What did Gal study?" }],
-      // The instructions, about-me.md and the conversation so far are cached,
-      // so the next question in the same chat reads them for a tenth of the price.
       cache_control: { type: "ephemeral" },
     });
     expect(stream.mock.calls[0][1]).toEqual({ signal });

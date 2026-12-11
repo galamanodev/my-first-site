@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+  MAX_BODY_BYTES,
   MAX_BODY_LENGTH,
   MAX_MESSAGE_LENGTH,
   MAX_MESSAGES,
@@ -142,6 +143,8 @@ describe("parseChatRequest", () => {
     expect(MAX_MESSAGE_LENGTH).toBe(500);
     expect(MAX_REPLY_LENGTH).toBe(2000);
     expect(MAX_BODY_LENGTH).toBe(32000);
+    // The Content-Length header is in bytes: up to 3 per character.
+    expect(MAX_BODY_BYTES).toBe(96000);
   });
 
   test("rejects an earlier visitor message over 500 characters as invalid_request", () => {
@@ -207,6 +210,21 @@ describe("lastMessages", () => {
     const kept = lastMessages(turns(21));
     expect(kept[0]).toEqual({ role: "user", text: "m2" });
     expect(kept).toHaveLength(19);
+  });
+
+  test("a cut inside a run of visitor messages (left by failed sends) keeps 20", () => {
+    // Failed sends left u0, u1, u2 in a row, then 19 normal turns: 22 messages.
+    // The last 20 start at u2, inside the run, and that is a visitor's message.
+    const messages = [
+      { role: "user" as const, text: "u0" },
+      { role: "user" as const, text: "u1" },
+      { role: "user" as const, text: "u2" },
+      ...turns(19),
+    ];
+    const kept = lastMessages(messages);
+    expect(kept).toHaveLength(20);
+    expect(kept[0]).toEqual({ role: "user", text: "u2" });
+    expect(kept.at(-1)).toEqual({ role: "user", text: "m18" });
   });
 
   test("keeps exactly 20 when they start with the visitor", () => {
