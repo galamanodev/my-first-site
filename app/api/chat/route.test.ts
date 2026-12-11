@@ -372,4 +372,17 @@ describe("POST /api/chat", () => {
     await expect(reader.read()).rejects.toThrow();
     expect(consoleError).not.toHaveBeenCalled();
   });
+
+  test("a conversation of exactly 20 messages reaches Claude", async () => {
+    const messages = [
+      { role: "user", text: "First" },
+      ...Array.from({ length: 19 }, (_, i) => ({
+        role: i % 2 === 0 ? "user" : "assistant",
+        text: `m${i}`,
+      })),
+    ];
+    const response = await POST(chatRequest(JSON.stringify({ messages })));
+    expect(response.status).toBe(200);
+    expect(streamClaudeMock.mock.calls[0][0]).toHaveLength(20);
+  });
 });

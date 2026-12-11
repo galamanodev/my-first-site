@@ -59,7 +59,7 @@ Spec: [spec.md](spec.md)
 - [x] /sdlc:spec: approved 2026-12-11 after 5 questions
 - [x] /sdlc:plan: 4 tasks + checkpoint
 - [x] /sdlc:build: all 4 tasks done
-- [ ] /sdlc:test
+- [x] /sdlc:test: 11 criteria + decisions mapped; 4 gaps closed, 5 manual with evidence
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
 
@@ -74,3 +74,5 @@ Spec: [spec.md](spec.md)
 - 2026-12-11 · task 4 · `docs/chatbot.md`: "הגבלת קצב ב-Vercel Firewall" step by step (path `/api/chat`, Fixed Window 60s, 10 requests, IP, 429, Publish; applies to Production), the defence-layers table updated, PR 6 ✅, 2 manual checks, CI table row for PR 6; `npm run check` → lint clean, typecheck ok, prettier ok, 9 files / 209 tests passed
 - 2026-12-11 · checkpoint caching · local `npm run dev`, a 2-question conversation → both 200. A temporary script (outside the repo, deleted after; prints only counts) sent the same `system` + question twice with top-level `cache_control` → call 1: cache_write 1552, cache_read 0; call 2: cache_write 0, cache_read 1552, input 4. Caching works (the instructions + about-me.md are about 1,550 tokens, above the 512 minimum)
 - 2026-12-11 · checkpoint Firewall · Gal created and published the rule (path `/api/chat`, Fixed Window 60s, 10 requests, IP, 429); 11 quick POSTs to the Production site (approved) → #1–#10 `200` within 12s, #11 `429` at 12.1s. The 429 bubble is proven by the widget tests (the Production code is still PR 5 until merge). Checkpoint done
+- 2026-12-11 · /sdlc:test gap pass · test-engineer mapped every criterion and decision; 4 gaps closed: with an error bubble in the middle the window sends exactly 20 (filter before trimming), the 429 bubble uses the error style, "keeps the last 20" checks the exact messages (m4–m23), exactly 20 messages reach Claude through the route. Mutation check: trimming before filtering → the new widget test failed; code restored, `git diff` clean
+- 2026-12-11 · /sdlc:test GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 9 files / 211 tests passed

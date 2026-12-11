@@ -850,6 +850,23 @@ describe("ChatWidget", () => {
     expect(sent.at(-1)).toEqual({ role: "user", text: "Q11" });
   });
 
+  test("error bubbles are not counted: with an error in the middle, exactly 20 messages are sent", async () => {
+    render(<ChatWidget />);
+    openChat();
+    serverAnswers(500, {});
+    startSending("Q1");
+    await screen.findByText(GENERIC_ERROR);
+    for (let i = 2; i <= 11; i++) await send(`Q${i}`);
+    // Q1 (no reply, an error bubble instead), Q2–Q10 with replies, then Q11:
+    // 20 messages once the error bubble and the welcome are left out.
+    const sent = sentMessages(10);
+    expect(sent).toHaveLength(20);
+    expect(sent[0]).toEqual({ role: "user", text: "Q1" });
+    expect(sent.at(-1)).toEqual({ role: "user", text: "Q11" });
+    expect(sent.map((m) => m.text)).not.toContain(GENERIC_ERROR);
+    expect(sent.map((m) => m.text)).not.toContain(WELCOME);
+  });
+
   test("the screen still shows the whole conversation", async () => {
     render(<ChatWidget />);
     openChat();
@@ -872,6 +889,7 @@ describe("ChatWidget", () => {
     ]);
     const bubble = screen.getByText(RATE_LIMIT_ERROR).closest("li")!;
     expect(bubble.getAttribute("data-kind")).toBe("error");
+    expect(bubble.className).toContain("bg-red-50");
   });
 
   test("after a 429, Send opens again and the bubble is not sent next time", async () => {

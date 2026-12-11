@@ -195,10 +195,11 @@ describe("lastMessages", () => {
   });
 
   test("keeps the last 20 messages", () => {
-    // 21 messages: m0 (user) … m20 (user). The last 20 start with m1 (assistant).
-    const kept = lastMessages(turns(21).slice(0, 21));
-    expect(kept[kept.length - 1].text).toBe("m20");
-    expect(kept.length).toBeLessThanOrEqual(20);
+    // 24 messages: m0 … m23. The last 20 are m4 … m23, and m4 is a visitor's.
+    const kept = lastMessages(turns(24));
+    expect(kept.map((m) => m.text)).toEqual(
+      Array.from({ length: 20 }, (_, i) => `m${i + 4}`),
+    );
   });
 
   test("drops a leading assistant message, so it starts with the visitor", () => {
