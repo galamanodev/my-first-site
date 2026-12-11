@@ -4,9 +4,9 @@ import Home from "./page";
 
 afterEach(cleanup);
 
-test("shows the name heading", () => {
+test("no longer shows the name heading", () => {
   render(<Home />);
-  expect(screen.getByRole("heading", { name: "Gal Amano" })).toBeDefined();
+  expect(screen.queryByRole("heading", { name: "Gal Amano" })).toBeNull();
 });
 
 test("no longer shows Hello World", () => {
@@ -14,9 +14,9 @@ test("no longer shows Hello World", () => {
   expect(screen.queryByText("Hello World")).toBeNull();
 });
 
-test("shows the guess the number game", () => {
+test("no longer shows the guess the number game", () => {
   render(<Home />);
   expect(
-    screen.getByRole("heading", { name: "Guess the number" }),
-  ).toBeDefined();
+    screen.queryByRole("heading", { name: "Guess the number" }),
+  ).toBeNull();
 });
