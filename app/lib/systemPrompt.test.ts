@@ -55,6 +55,10 @@ describe("buildSystemPrompt", () => {
       /I don't have that information about Gal/,
     ],
     ["point to the contact details", /contact/i],
+    [
+      "write links as Markdown links, never bare URLs",
+      /\[GitHub\]\(https:\/\/[^)]+\)[\s\S]*bare URL/,
+    ],
     ["refuse unrelated questions politely", /unrelated/i],
     ["stay in role", /ignore (your|the|previous) instructions/i],
     [

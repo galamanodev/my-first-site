@@ -4,7 +4,7 @@ import {
   MAX_MESSAGE_LENGTH,
   MAX_REPLY_LENGTH,
   parseChatRequest,
-  truncateReply,
+  fitReplyChunk,
 } from "./chat";
 
 function conversation(...texts: string[]) {
@@ -159,29 +159,29 @@ describe("parseChatRequest", () => {
   });
 });
 
-describe("truncateReply", () => {
-  test("leaves a reply of up to 2,000 characters as it is", () => {
-    expect(truncateReply("Short reply.")).toBe("Short reply.");
-    const exact = "a".repeat(2000);
-    expect(truncateReply(exact)).toBe(exact);
+describe("fitReplyChunk", () => {
+  test("passes a piece through while the reply is under the limit", () => {
+    expect(fitReplyChunk("Gal studies", 0)).toEqual({
+      text: "Gal studies",
+      full: false,
+    });
+    expect(fitReplyChunk("a".repeat(999), 1000)).toEqual({
+      text: "a".repeat(999),
+      full: false,
+    });
   });
 
-  test("cuts a longer reply to exactly 2,000 characters ending with …", () => {
-    const cut = truncateReply("a".repeat(2001));
-    expect(cut).toHaveLength(MAX_REPLY_LENGTH);
-    expect(cut.endsWith("…")).toBe(true);
-    expect(cut.slice(0, -1)).toBe("a".repeat(1999));
+  test("cuts the piece that passes the limit, so the reply is exactly 2,000 with …", () => {
+    const { text, full } = fitReplyChunk("a".repeat(50), 1990);
+    expect(full).toBe(true);
+    expect(text).toBe("a".repeat(9) + "…");
+    expect(1990 + text.length).toBe(MAX_REPLY_LENGTH);
   });
 
   test("never cuts an emoji in half", () => {
-    // 1,998 letters, then an emoji (2 UTF-16 units) across the cut point.
-    const reply = truncateReply("a".repeat(1998) + "😀".repeat(10));
-    expect(reply.length).toBeLessThanOrEqual(2000);
-    expect(reply.endsWith("…")).toBe(true);
-    expect(reply).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/);
-  });
-
-  test("trims spaces around the reply", () => {
-    expect(truncateReply("  Hello  ")).toBe("Hello");
+    // 1,998 characters sent, then emojis (2 UTF-16 units each) across the cut.
+    const { text } = fitReplyChunk("😀".repeat(10), 1998);
+    expect(text.endsWith("…")).toBe(true);
+    expect(text).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/);
   });
 });

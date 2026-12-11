@@ -12,7 +12,7 @@ import ChatWidget from "./ChatWidget";
 const scrollIntoView = vi.fn();
 
 // The chat window talks to /api/chat with fetch. In these tests fetch is a
-// mock: by default it answers like the real mock server, echoing the question.
+// mock: by default it streams back an echo of the question, as plain text.
 const fetchMock = vi.fn();
 
 type SentMessage = { role: string; text: string };
@@ -26,14 +26,71 @@ function sentMessages(call: number): SentMessage[] {
   return JSON.parse(init.body as string).messages;
 }
 
+const encoder = new TextEncoder();
+
+// A 200 answer whose body streams these pieces, then ends.
+function streamedAnswer(pieces: (string | Uint8Array)[]) {
+  return {
+    ok: true,
+    status: 200,
+    body: new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (const piece of pieces) {
+          controller.enqueue(
+            typeof piece === "string" ? encoder.encode(piece) : piece,
+          );
+        }
+        controller.close();
+      },
+    }),
+  };
+}
+
 function echoServer(_url: string, init: RequestInit) {
   const messages: SentMessage[] = JSON.parse(init.body as string).messages;
   const reply = replyTo(messages[messages.length - 1].text);
-  return Promise.resolve({
-    ok: true,
-    status: 200,
-    json: () => Promise.resolve({ reply }),
+  // Two pieces, like a real stream.
+  const half = Math.floor(reply.length / 2);
+  return Promise.resolve(
+    streamedAnswer([reply.slice(0, half), reply.slice(half)]),
+  );
+}
+
+// The next answer streams only when the test says so: push() sends a piece,
+// end() finishes the reply, fail() breaks the stream (like a lost connection).
+// cancelled() tells whether the window stopped reading it.
+function holdNextStream() {
+  let controller!: ReadableStreamDefaultController<Uint8Array>;
+  let cancelled = false;
+  const body = new ReadableStream<Uint8Array>({
+    start(c) {
+      controller = c;
+    },
+    cancel() {
+      cancelled = true;
+    },
   });
+  fetchMock.mockResolvedValueOnce({ ok: true, status: 200, body });
+  // Let the window read what was sent, then render it.
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+  return {
+    cancelled: () => cancelled,
+    push: (text: string) =>
+      act(async () => {
+        controller.enqueue(encoder.encode(text));
+        await settle();
+      }),
+    end: () =>
+      act(async () => {
+        controller.close();
+        await settle();
+      }),
+    fail: () =>
+      act(async () => {
+        controller.error(new TypeError("network error"));
+        await settle();
+      }),
+  };
 }
 
 // Makes the next request hang until the returned function is called,
@@ -378,14 +435,10 @@ describe("ChatWidget", () => {
     ]);
   });
 
-  test("a 200 answer without a reply shows the generic error", async () => {
+  test("a 200 answer with no text shows the generic error", async () => {
     render(<ChatWidget />);
     openChat();
-    fetchMock.mockResolvedValueOnce({
-      ok: true,
-      status: 200,
-      json: () => Promise.resolve({}),
-    });
+    fetchMock.mockResolvedValueOnce(streamedAnswer([]));
     startSending("Hello");
     await screen.findByText(GENERIC_ERROR);
     expect(messageTexts()).toEqual([
@@ -602,6 +655,176 @@ describe("ChatWidget", () => {
     startSending("Hello");
     unmount();
     expect(sentSignal(0)?.aborted).toBe(true);
+  });
+
+  test("shows … until the first text, then one bubble that grows", async () => {
+    render(<ChatWidget />);
+    openChat();
+    const stream = holdNextStream();
+    startSending("Hello");
+    await act(async () => {});
+    expect(messageTexts()).toEqual([
+      WELCOME,
+      "Hello",
+      "…Gal's assistant is typing",
+    ]);
+    await stream.push("Gal studies ");
+    expect(screen.queryByText("…")).toBeNull();
+    // Markdown drops the space at the end of a paragraph.
+    expect(messageTexts()).toEqual([WELCOME, "Hello", "Gal studies"]);
+    await stream.push("computer science.");
+    expect(messageTexts()).toEqual([
+      WELCOME,
+      "Hello",
+      "Gal studies computer science.",
+    ]);
+    await stream.end();
+    expect(messageTexts()).toEqual([
+      WELCOME,
+      "Hello",
+      "Gal studies computer science.",
+    ]);
+  });
+
+  test("Send stays disabled until the stream ends", async () => {
+    render(<ChatWidget />);
+    openChat();
+    const stream = holdNextStream();
+    startSending("Hello");
+    await stream.push("Gal ");
+    type("Next question");
+    expect(sendButton().disabled).toBe(true);
+    await stream.end();
+    expect(sendButton().disabled).toBe(false);
+  });
+
+  test("a stream that breaks keeps the partial text and adds the error bubble", async () => {
+    render(<ChatWidget />);
+    openChat();
+    const stream = holdNextStream();
+    startSending("Hello");
+    await stream.push("Gal studies ");
+    await stream.fail();
+    expect(messageTexts()).toEqual([
+      WELCOME,
+      "Hello",
+      "Gal studies",
+      `Error: ${GENERIC_ERROR}`,
+    ]);
+    type("Again");
+    expect(sendButton().disabled).toBe(false);
+  });
+
+  test("the partial text is sent as history next time, the error bubble isn't", async () => {
+    render(<ChatWidget />);
+    openChat();
+    const stream = holdNextStream();
+    startSending("Hello");
+    await stream.push("Gal studies");
+    await stream.fail();
+    await send("Hello again");
+    expect(sentMessages(1)).toEqual([
+      { role: "user", text: "Hello" },
+      { role: "assistant", text: "Gal studies" },
+      { role: "user", text: "Hello again" },
+    ]);
+  });
+
+  test("closing mid-stream resets, and no later piece appears", async () => {
+    render(<ChatWidget />);
+    openChat();
+    const stream = holdNextStream();
+    startSending("Hello");
+    await stream.push("Gal studies ");
+    expect(sentSignal(0)?.aborted).toBe(false);
+    pressEscape();
+    expect(sentSignal(0)?.aborted).toBe(true);
+    openChat();
+    await stream.push("computer science.");
+    expect(stream.cancelled()).toBe(true);
+    expect(messageTexts()).toEqual([WELCOME]);
+    expect(screen.queryByText(GENERIC_ERROR)).toBeNull();
+  });
+
+  test("the streaming bubble is aria-busy until it ends", async () => {
+    render(<ChatWidget />);
+    openChat();
+    const stream = holdNextStream();
+    startSending("Hello");
+    await stream.push("Gal ");
+    const bubble = screen.getByText("Gal").closest("li")!;
+    expect(bubble.getAttribute("aria-busy")).toBe("true");
+    await stream.end();
+    expect(bubble.getAttribute("aria-busy")).toBe("false");
+  });
+
+  test("Hebrew split in the middle of a letter is shown correctly", async () => {
+    render(<ChatWidget />);
+    openChat();
+    // "גל" is 4 bytes in UTF-8; split it between the two bytes of "ג".
+    const bytes = encoder.encode("גל לומד");
+    fetchMock.mockResolvedValueOnce(
+      streamedAnswer([bytes.slice(0, 1), bytes.slice(1)]),
+    );
+    startSending("מה גל לומד?");
+    await screen.findByText("גל לומד");
+  });
+
+  test("a bot reply shows Markdown; the visitor's message and the welcome stay plain text", async () => {
+    render(<ChatWidget />);
+    openChat();
+    fetchMock.mockResolvedValueOnce(
+      streamedAnswer(["Gal studies **computer science**."]),
+    );
+    startSending("Is **this** bold?");
+    const strong = await screen.findByText("computer science");
+    expect(strong.tagName).toBe("STRONG");
+    expect(
+      screen.getByText("Is **this** bold?").querySelector("strong"),
+    ).toBeNull();
+    expect(screen.getByText(WELCOME).querySelector("strong")).toBeNull();
+  });
+
+  test("half-finished Markdown is shown as it is, then bold once the marker closes", async () => {
+    render(<ChatWidget />);
+    openChat();
+    const stream = holdNextStream();
+    startSending("What does Gal study?");
+    await stream.push("Gal studies **comp");
+    const bubble = screen.getAllByRole("listitem").at(-1)!;
+    expect(bubble.textContent).toContain("**comp");
+    expect(bubble.querySelector("strong")).toBeNull();
+    await stream.push("uter science**.");
+    expect(bubble.querySelector("strong")?.textContent).toBe(
+      "computer science",
+    );
+    expect(bubble.textContent).not.toContain("**");
+    await stream.end();
+  });
+
+  test("the conversation log is aria-busy while a reply streams in", async () => {
+    render(<ChatWidget />);
+    openChat();
+    const log = screen.getByRole("log", { name: "Conversation" });
+    expect(log.getAttribute("aria-busy")).toBe("false");
+    const stream = holdNextStream();
+    startSending("Hello");
+    await stream.push("Gal ");
+    expect(log.getAttribute("aria-busy")).toBe("true");
+    await stream.end();
+    expect(log.getAttribute("aria-busy")).toBe("false");
+  });
+
+  test("a broken stream's bubble ends aria-busy false", async () => {
+    render(<ChatWidget />);
+    openChat();
+    const stream = holdNextStream();
+    startSending("Hello");
+    await stream.push("Gal ");
+    const bubble = screen.getByText("Gal").closest("li")!;
+    expect(bubble.getAttribute("aria-busy")).toBe("true");
+    await stream.fail();
+    expect(bubble.getAttribute("aria-busy")).toBe("false");
   });
 
   test("Escape does nothing while closed", () => {

@@ -1,14 +1,18 @@
 import {
   MAX_BODY_LENGTH,
   parseChatRequest,
-  truncateReply,
-  type ChatResponse,
+  fitReplyChunk,
+  type ChatErrorResponse,
 } from "../../lib/chat";
-import { askClaude } from "../../lib/claude";
+import {
+  ClaudeStreamError,
+  streamClaude,
+  type ReplyChunks,
+} from "../../lib/claude";
 import { buildSystemPrompt, loadAboutMe } from "../../lib/systemPrompt";
 
-// Response.json with the answer type checked by TypeScript.
-function answer(body: ChatResponse, status = 200) {
+// Response.json with the error type checked by TypeScript.
+function answer(body: ChatErrorResponse, status: number) {
   return Response.json(body, { status });
 }
 
@@ -22,8 +26,44 @@ function upstreamError(logLine: string) {
   return answer({ error: "upstream_error" }, 502);
 }
 
+// Sends the reply to the visitor as plain text, piece by piece as Claude
+// writes it. Stops at MAX_REPLY_LENGTH (and stops Claude). A failure after
+// some text ends the stream with an error, so the chat window can tell it
+// apart from a reply that finished.
+function replyStream(chunks: ReplyChunks, visitor: AbortSignal) {
+  const encoder = new TextEncoder();
+  let sent = 0;
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      try {
+        const next = await chunks.next();
+        if (next.done) return controller.close();
+        const { text, full } = fitReplyChunk(next.value, sent);
+        sent += text.length;
+        controller.enqueue(encoder.encode(text));
+        if (full) {
+          await chunks.return();
+          controller.close();
+        }
+      } catch (error) {
+        // A visitor who left is not a failure worth logging.
+        if (!visitor.aborted) {
+          const reason =
+            error instanceof ClaudeStreamError ? error.reason : "unknown";
+          console.error(`Chat: Claude stream failed (${reason})`);
+        }
+        controller.error(error);
+      }
+    },
+    // The visitor closed the chat or left the page: stop Claude.
+    async cancel() {
+      await chunks.return();
+    },
+  });
+}
+
 // POST /api/chat
-// Receives the conversation and answers the last question with Claude.
+// Receives the conversation and streams Claude's answer to the last question.
 // Every check that can reject the request runs first, so a bad request
 // never reaches Claude (and never costs money).
 export async function POST(request: Request) {
@@ -55,13 +95,17 @@ export async function POST(request: Request) {
   }
 
   const system = buildSystemPrompt(aboutMe);
-  const claude = await askClaude(result.messages, system);
+  const claude = await streamClaude(result.messages, system, request.signal);
   if (!claude.ok) {
+    // A visitor who left before the first text is not a failure worth logging.
+    if (request.signal.aborted) return answer({ error: "upstream_error" }, 502);
     return upstreamError(
       claude.reason === "no_key"
         ? "Chat: ANTHROPIC_API_KEY is not set"
         : `Chat: Claude request failed (${claude.reason})`,
     );
   }
-  return answer({ reply: truncateReply(claude.text) });
+  return new Response(replyStream(claude.chunks, request.signal), {
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
+  });
 }
