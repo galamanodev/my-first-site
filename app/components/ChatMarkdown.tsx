@@ -1,3 +1,4 @@
+import { memo } from "react";
 import Markdown, { type Components } from "react-markdown";
 
 // Only what a short chat reply needs. Anything else the bot writes (a heading,
@@ -24,7 +25,7 @@ const COMPONENTS: Components = {
 };
 
 // A bot reply, with its Markdown (bold, lists, links) shown as formatting.
-export default function ChatMarkdown({ text }: { text: string }) {
+function ChatMarkdown({ text }: { text: string }) {
   return (
     <Markdown
       allowedElements={ALLOWED}
@@ -35,3 +36,7 @@ export default function ChatMarkdown({ text }: { text: string }) {
     </Markdown>
   );
 }
+
+// memo: while a reply streams in, only its own bubble is parsed again; the
+// earlier replies keep the same text, so React skips them.
+export default memo(ChatMarkdown);

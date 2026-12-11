@@ -64,4 +64,10 @@ describe("ChatMarkdown", () => {
     expect(view.textContent).toContain("Title");
     expect(view.textContent).toContain("npm");
   });
+
+  test("is memoized, so bubbles that didn't change aren't parsed again while a reply streams", () => {
+    expect((ChatMarkdown as unknown as { $$typeof: symbol }).$$typeof).toBe(
+      Symbol.for("react.memo"),
+    );
+  });
 });
