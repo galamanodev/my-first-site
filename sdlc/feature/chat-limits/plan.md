@@ -58,7 +58,7 @@ Spec: [spec.md](spec.md)
 
 - [x] /sdlc:spec: approved 2026-12-11 after 5 questions
 - [x] /sdlc:plan: 4 tasks + checkpoint
-- [x] /sdlc:build: tasks 1–2 done
+- [x] /sdlc:build: tasks 1–3 done
 - [ ] /sdlc:test
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
@@ -69,3 +69,5 @@ Spec: [spec.md](spec.md)
 - 2026-12-11 · task 1 GREEN · `MAX_MESSAGES = 20` (server refuses more), `lastMessages` (last 20, a leading reply dropped), the window sends through it; `npm run check` → lint clean, typecheck ok, prettier ok, 9 files / 207 tests passed. Mutation check: keeping a leading reply → 2 tests failed; code restored
 - 2026-12-11 · task 2 RED · 2 new widget tests (429 with a non-JSON body, like the Firewall) → failed: the generic error was shown (expected)
 - 2026-12-11 · task 2 GREEN · `askServer` checks `status === 429` before reading the body → `RATE_LIMIT_ERROR` bubble; `npm run check` → lint clean, typecheck ok, prettier ok, 9 files / 209 tests passed
+- 2026-12-11 · task 3 RED · the request-params test expects `cache_control: { type: "ephemeral" }` → failed (expected)
+- 2026-12-11 · task 3 GREEN · top-level `cache_control` added to the `messages.stream` request (typecheck accepts it: `MessageCreateParamsBase.cache_control`); `npm run check` → lint clean, typecheck ok, prettier ok, 9 files / 209 tests passed

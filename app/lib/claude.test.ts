@@ -74,7 +74,7 @@ afterEach(() => {
 });
 
 describe("streamClaude", () => {
-  test("streams with Claude Haiku 5.5, max_tokens 1024, effort low and the request's signal", async () => {
+  test("streams with Claude Haiku 5.5, max_tokens 1024, effort low, prompt caching and the request's signal", async () => {
     claudeStreams([text("Hi"), stop("end_turn")]);
     const signal = new AbortController().signal;
     await readAll(await streamClaude(MESSAGES, SYSTEM, signal));
@@ -85,6 +85,9 @@ describe("streamClaude", () => {
       output_config: { effort: "low" },
       system: SYSTEM,
       messages: [{ role: "user", content: "What did Gal study?" }],
+      // The instructions, about-me.md and the conversation so far are cached,
+      // so the next question in the same chat reads them for a tenth of the price.
+      cache_control: { type: "ephemeral" },
     });
     expect(stream.mock.calls[0][1]).toEqual({ signal });
   });

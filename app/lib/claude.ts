@@ -128,6 +128,10 @@ export async function streamClaude(
         output_config: { effort: "low" },
         system,
         messages: messages.map(({ role, text }) => ({ role, content: text })),
+        // Prompt caching: marks the end of the request, so the instructions,
+        // about-me.md and the conversation so far are kept for 5 minutes. The
+        // next question in the same chat reads them for a tenth of the price.
+        cache_control: { type: "ephemeral" },
       },
       { signal },
     ),
