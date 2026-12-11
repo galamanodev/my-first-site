@@ -71,7 +71,7 @@ Spec: [spec.md](spec.md)
 - [x] /sdlc:build: all 4 tasks done
 - [x] /sdlc:test: 16 criteria + 12 decisions mapped; 4 gaps closed (5 tests + JSON checks on 11 rows), 3 manual with evidence
 - [x] /sdlc:review: 4 findings: 3 fixed, 1 won't fix
-- [ ] /sdlc:code-simplify
+- [x] /sdlc:code-simplify: 1 change (one update for the growing reply)
 
 ## Test evidence
 
@@ -93,3 +93,5 @@ Spec: [spec.md](spec.md)
 - 2026-12-11 · review F2 RED/GREEN · "the conversation log is aria-busy while a reply streams in" failed → `aria-busy={isStreaming}` on `role="log"` → pass
 - 2026-12-11 · review F3 RED/GREEN · "is memoized…" failed → `export default memo(ChatMarkdown)` → pass
 - 2026-12-11 · review GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 9 files / 198 tests passed
+- 2026-12-11 · /sdlc:code-simplify · start green: `npx vitest run` → 198 passed. In `ChatWidget.tsx` the `started` flag and its two `setMessages` branches became one update that adds the reply bubble or grows it; no test edited. Nothing else found in the branch's files
+- 2026-12-11 · /sdlc:code-simplify GREEN · `npm run check` → lint clean, typecheck ok, prettier ok, 9 files / 198 tests passed

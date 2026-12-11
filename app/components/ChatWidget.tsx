@@ -210,24 +210,20 @@ export default function ChatWidget() {
     requestRef.current = request;
     // The reply bubble is added with the first piece of text, then grows.
     const replyId = crypto.randomUUID();
-    let started = false;
-    const error = await askServer(conversation, request.signal, (text) => {
-      if (!started) {
-        started = true;
-        setMessages((prev) => [
-          ...prev,
-          { id: replyId, role: "assistant", text, streaming: true },
-        ]);
-      } else {
-        setMessages((prev) =>
-          prev.map((message) =>
-            message.id === replyId
-              ? { ...message, text: message.text + text }
-              : message,
-          ),
-        );
-      }
-    });
+    const error = await askServer(conversation, request.signal, (text) =>
+      setMessages((prev) =>
+        prev.some((message) => message.id === replyId)
+          ? prev.map((message) =>
+              message.id === replyId
+                ? { ...message, text: message.text + text }
+                : message,
+            )
+          : [
+              ...prev,
+              { id: replyId, role: "assistant", text, streaming: true },
+            ],
+      ),
+    );
     // Closed while waiting: the conversation was reset, so drop the answer.
     if (request.signal.aborted) return;
     requestRef.current = null;
