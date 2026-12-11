@@ -1,0 +1,66 @@
+# Plan: Usage limits for the chat (PR 6 of the chatbot plan)
+
+Spec: [spec.md](spec.md)
+
+## Approach
+
+שלוש הגנות קטנות ונפרדות, ועוד הגדרה אחת שגל עושה בלוח הבקרה של Vercel.
+
+- **אורך שיחה** — `MAX_MESSAGES = 20` ב-`app/lib/chat.ts`, ליד שאר המגבלות. `parseChatRequest` דוחה `messages.length > MAX_MESSAGES` ב-`invalid_request` (לפני Claude, כמו כל ה-400). פונקציה טהורה `lastMessages(messages)` באותו קובץ: לוקחת את 20 האחרונות, ומשמיטה הודעת `assistant` בהתחלה אם יש. החלון (`toChatMessages` ב-`ChatWidget.tsx`) מעביר דרכה את מה שהוא שולח. המסך לא משתנה.
+- **`429` בחלון** — ב-`askServer`: `response.status === 429` → `RATE_LIMIT_ERROR` ("You're sending messages too quickly. Please wait a minute and try again."). הבדיקה על הסטטוס, לפני ניסיון לקרוא JSON, כי ה-Firewall מחזיר דף משלו.
+- **Prompt caching** — `cache_control: { type: "ephemeral" }` ברמה העליונה של הבקשה ב-`app/lib/claude.ts`. לפי הטיפוסים של ה-SDK (`MessageCreateParamsBase.cache_control`, "Top-level cache control automatically applies a cache_control marker to the last cacheable block"): הסימון נשים על הבלוק האחרון, כך שההוראות, `about-me.md` והשיחה עד עכשיו נשמרים, והשאלה הבאה באותה שיחה קוראת אותם מהמטמון.
+- **Vercel Firewall** — לא קוד. מדריך ב-`docs/chatbot.md`: Project → Firewall → Configure → New Rule → If `Request Path` `Equals` `/api/chat` → Then `Rate Limit`, Fixed Window, 60 שניות, 10 בקשות, מפתח IP, פעולה `429` → Review Changes → Publish. גל מגדיר.
+
+## Tasks
+
+### Task 1: לכל היותר 20 הודעות
+
+- Acceptance criteria: spec #1, #2, #3, #10.
+- Test that proves it:
+  - `chat.test.ts`: "MAX_MESSAGES is 20"; "rejects more than 20 messages as invalid_request"; "accepts exactly 20"; "lastMessages keeps the last 20"; "lastMessages drops a leading assistant message"; "lastMessages leaves a short conversation as it is".
+  - `route.test.ts`: שורה חדשה ב-test.each של ה-400: "21 messages" → `400 invalid_request` ולא קורא ל-Claude.
+  - `ChatWidget.test.tsx`: "after 11 questions, only the last 20 messages are sent, starting with a visitor message"; "the screen still shows the whole conversation".
+- Files: `app/lib/chat.ts`, `app/lib/chat.test.ts`, `app/api/chat/route.test.ts`, `app/components/ChatWidget.tsx`, `app/components/ChatWidget.test.tsx`
+
+### Task 2: הודעה ברורה כשנחסמים
+
+- Acceptance criteria: spec #4, #6.
+- Test that proves it (`ChatWidget.test.tsx`): "a 429 answer shows the too-many-messages bubble" (גוף HTML, לא JSON); "a 429 bubble is an error bubble and is not sent next time"; "after a 429, Send opens again".
+- Files: `app/components/ChatWidget.tsx`, `app/components/ChatWidget.test.tsx`
+
+### Task 3: Prompt caching
+
+- Acceptance criteria: spec #5, #10.
+- Test that proves it (`claude.test.ts`): הבדיקה "streams with Claude Haiku 5.5…" מצפה גם ל-`cache_control: { type: "ephemeral" }` (כל שאר הפרמטרים זהים).
+- Files: `app/lib/claude.ts`, `app/lib/claude.test.ts`
+
+### Task 4: מדריך ה-Firewall ותיעוד
+
+- Acceptance criteria: spec #7.
+- Test that proves it: `docs/chatbot.md` — פרק "הגבלת קצב ב-Vercel Firewall" צעד-אחר-צעד; הערה שהכלל חל על ה-Production; שורת PR 6 ✅; שורת PR 6 בטבלת הבדיקות מתארת את הבדיקות האמיתיות. `npm run check` עובר.
+- Files: `docs/chatbot.md`
+
+### Checkpoint: בדיקה ידנית
+
+- `npm run check` עובר.
+- **Caching** (spec #8), מקומית ו**באישור גל**: שתי שאלות ברצף באותה שיחה → ב-Console של Anthropic (Usage) מופיעים טוקנים שנקראו מהמטמון. גל מסתכל ב-Console.
+- **Firewall** (spec #9): גל מגדיר את הכלל לפי המדריך ומפרסם. אחר כך, **באישור גל**, 11 בקשות מהירות ל-`/api/chat` באתר ה-Production → 10 הראשונות מקבלות `200`, וה-11 מקבלת `429`. (הכלל חל על ה-Production; ההודעה בחלון נבדקת בבדיקות האוטומטיות, ואחרי המיזוג גם בעין.)
+
+## Risks
+
+- **הכלל של ה-Firewall לא חל על ה-Preview.** מסמכי Vercel אומרים ש-Publish חל על ה-Production. לכן את הכלל בודקים מול ה-Production, שגם היום (קוד PR 5) מעביר את הבקשות ל-`/api/chat`; את הטיפול ב-`429` בחלון מוכיחות הבדיקות האוטומטיות.
+- **ה-Firewall מחזיר גוף שאינו JSON.** החלון בודק את הסטטוס לפני כל ניסיון לקרוא JSON.
+- **Caching שלא נשמר בפועל.** בלי שגיאה — רק `cache_read_input_tokens: 0`. לכן הבדיקה הידנית ב-Console. אם לא נשמר, אין נזק: עולה כמו היום.
+- **חיתוך ל-20 מבטל את המטמון.** המטמון עובד לפי קידומת: כל שינוי בהתחלה של הבקשה מבטל אותו. אחרי 20 הודעות ההתחלה של השיחה זזה בכל שאלה, אז הסימון היחיד (בסוף) לא נקרא מהמטמון. קורה רק בשיחות של יותר מ-10 שאלות, נדיר; עולה כמו היום.
+- **11 בקשות אמיתיות ל-Production עולות כסף.** 10 מהן מגיעות ל-Claude: בערך סנט. רק באישור גל.
+
+## SDLC command coverage
+
+- [x] /sdlc:spec: approved 2026-12-11 after 5 questions
+- [x] /sdlc:plan: 4 tasks + checkpoint
+- [ ] /sdlc:build
+- [ ] /sdlc:test
+- [ ] /sdlc:review
+- [ ] /sdlc:code-simplify
+
+## Test evidence
