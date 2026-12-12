@@ -78,6 +78,7 @@
 
 ## יצירת קשר
 
+- אימייל: gal.amano.dev@gmail.com
 - GitHub: https://github.com/galamanodev
 - LinkedIn: https://www.linkedin.com/in/gal-amano-a70558376/
 - Facebook: https://www.facebook.com/gal.amano.7

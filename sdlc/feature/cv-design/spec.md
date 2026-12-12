@@ -73,7 +73,13 @@ In scope:
   - **פרויקט אחד בלבד: האתר הזה.** השחמט, האיש התלוי וזיהוי הפנים ממגשימים לא מוצגים (הקוד של זיהוי הפנים אבד), אבל נשארים ב-`about-me.md` ובשורת Python ב-Skills.
   - כרטיס קוד אחד רחב במרכז: `const project = { name, tools, myRole, description }`, הנוסח ב-`project` ב-`app/lib/cv.ts` (אושר מילה במילה). כאן מוזכרת סדנת AIDD.
   - **בלי קישורים**: המאגר פרטי, וגל לא רוצה שיעתיקו את העיצוב.
-- Contact: קישורים בלבד (GitHub, LinkedIn, Facebook, Instagram).
+- Contact (סוכם עם גל ב-2026-12-12, בהשראת האתר של החבר):
+  - כותרת גדולה "Thank you" (בתפריט הקישור נשאר "Contact"), קו צבעוני מתחתיה.
+  - "Get in touch:" והאימייל **gal.amano.dev@gmail.com** (קישור `mailto:`). האימייל נוסף גם ל-`about-me.md`.
+  - שורת קישורים: GitHub, LinkedIn, Facebook, Instagram (לשונית חדשה) ו-Resume (הורדה של `/resume.pdf`).
+  - פסקה סוגרת אחת (אושרה מילה במילה, `closing` ב-`app/lib/cv.ts`) עם חתימה "— Gal Amano", מתחת לקישורים. הכל בעמודה אחת, אחד מתחת לשני (גל ביקש, בלי שני צדדים). המשפט האחרון "If that sounds like you, I'd love to talk." כמו באתר של החבר, לבקשת גל.
+  - בלי טופס, בלי טלפון ובלי כתובת.
+  - פס תחתון: "© 2026 Gal Amano" ו-"Back to top ↑", עם מרווח מתחת כדי שכפתור הצ'אט לא יסתיר אותו.
 - כפתור "Download Resume" מקשר ל-`/resume.pdf`. בינתיים יש שם PDF זמני של עמוד אחד ("Resume coming soon"). גל יחליף אותו בקובץ באותו שם, בלי לגעת בקוד.
 - כותרת הלשונית ותיאור הדף (`metadata`) מעודכנים. התיאור כרגע "Hello World".
 - `content/about-me.md`: הממוצע מתעדכן מ-85 ל-90, כדי שהבוט והאתר יגידו אותו דבר.

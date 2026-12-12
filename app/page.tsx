@@ -1,10 +1,11 @@
 import About from "./components/cv/About";
+import Contact from "./components/cv/Contact";
 import Education from "./components/cv/Education";
 import Experience from "./components/cv/Experience";
+import Footer from "./components/cv/Footer";
 import Hero from "./components/cv/Hero";
 import Navbar from "./components/cv/Navbar";
 import Projects from "./components/cv/Projects";
-import Section from "./components/cv/Section";
 import Skills from "./components/cv/Skills";
 
 export default function Home() {
@@ -18,8 +19,9 @@ export default function Home() {
         <Skills />
         <Education />
         <Projects />
-        <Section id="contact" title="Contact" />
+        <Contact />
       </main>
+      <Footer />
     </>
   );
 }

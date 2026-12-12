@@ -201,12 +201,21 @@ export const skills: {
   },
 ];
 
+// The closing paragraph in Contact. Approved by Gal on 2026-12-12 (the last
+// line follows the friend's site, at Gal's request).
+// One paragraph, under the links (Gal asked for a single column).
+export const closing = {
+  text: "From my first lines of C at Magshimim to this site, I've kept building and learning. I care about code that is clean, secure and does what it promises. I'm graduating in 2027 and looking for a full-time role in development (full-stack, backend or frontend) or in security, with a team I can learn from. If that sounds like you, I'd love to talk.",
+  signature: "— Gal Amano",
+};
+
 // Same addresses as content/about-me.md (a test checks they match).
 export const links = {
   github: "https://github.com/galamanodev",
   linkedin: "https://www.linkedin.com/in/gal-amano-a70558376/",
   facebook: "https://www.facebook.com/gal.amano.7",
   instagram: "https://www.instagram.com/gal_amano/",
+  email: "gal.amano.dev@gmail.com",
   resume: "/resume.pdf",
 };
 

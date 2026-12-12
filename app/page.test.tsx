@@ -64,7 +64,7 @@ test("the other sections have h2 headings in order", () => {
     "Skills",
     "Education",
     "Projects",
-    "Contact",
+    "Thank you",
   ]);
 });
 
