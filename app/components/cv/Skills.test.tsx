@@ -139,6 +139,14 @@ test("logos that would turn into a white blob use their single-color version", (
   }
 });
 
+test("screen readers get the detail once: from the live region, not also as a description", () => {
+  render(<Skills />);
+  for (const tile of screen.getAllByRole("button")) {
+    expect(tile.hasAttribute("aria-describedby")).toBe(false);
+  }
+  expect(detail().getAttribute("aria-live")).toBe("polite");
+});
+
 test("before any tool is chosen, the detail line shows a hint", () => {
   render(<Skills />);
   expect(detail().textContent).toBe(HINT);

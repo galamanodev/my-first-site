@@ -53,7 +53,6 @@ export default function Skills() {
                 type="button"
                 aria-label={item.name}
                 aria-pressed={item.name === pinned}
-                aria-describedby="skill-detail"
                 onMouseEnter={() => setHovered(item.name)}
                 onMouseLeave={() => setHovered(null)}
                 onFocus={() => setHovered(item.name)}
