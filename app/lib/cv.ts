@@ -47,6 +47,27 @@ export const experience: { role: string; place: string; summary: string }[] = [
   },
 ];
 
+// The Education section. Agreed with Gal on 2026-12-12: the degree and
+// Magshimim only (no high school, the AIDD workshop goes to Projects).
+export const education: {
+  years: string;
+  title: string;
+  place: string;
+  grades?: string[];
+}[] = [
+  {
+    years: "2024 – Present",
+    title: "B.Sc. Computer Science",
+    place: "HIT – Holon Institute of Technology · Third year, graduating 2027",
+    grades: ["GPA 90", "Algorithms 2: 96", "Probability: 96"],
+  },
+  {
+    years: "2018 – 2021",
+    title: "Magshimim",
+    place: "Three-year program in cyber security and programming",
+  },
+];
+
 // The Skills section: one tile per tool, and what Gal did with it.
 // Lines approved by Gal word for word on 2026-12-12. Logos: Devicon (MIT),
 // in public/skills. Each tile looks like an app icon: `bg` is the brand

@@ -1,4 +1,5 @@
 import About from "./components/cv/About";
+import Education from "./components/cv/Education";
 import Experience from "./components/cv/Experience";
 import Hero from "./components/cv/Hero";
 import Navbar from "./components/cv/Navbar";
@@ -14,7 +15,7 @@ export default function Home() {
         <About />
         <Experience />
         <Skills />
-        <Section id="education" title="Education" />
+        <Education />
         <Section id="projects" title="Projects" />
         <Section id="contact" title="Contact" />
       </main>

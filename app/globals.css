@@ -84,6 +84,26 @@ body {
   animation: laptop-trace 4s linear infinite;
 }
 
+/* Education illustration: the floating icons bob gently up and down. */
+@keyframes edu-float {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-7px);
+  }
+}
+
+.edu-float {
+  animation: edu-float 2.6s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edu-float {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .laptop-trace {
     animation: none;
