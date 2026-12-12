@@ -31,6 +31,22 @@ export const about = {
   photo: { src: "/me.jpg", alt: "Gal Amano", size: 600 },
 };
 
+// The Experience section. Approved by Gal on 2026-12-12: no dates on purpose.
+export const experience: { role: string; place: string; summary: string }[] = [
+  {
+    role: "Network Administrator",
+    place: "IDF",
+    summary:
+      "Maintained and supported the unit's computer network and its users.",
+  },
+  {
+    role: "Kitchen Manager",
+    place: "Alena Restaurant, Rishon LeZion",
+    summary:
+      "Led the kitchen team for two years: shift schedules, ordering supplies and full responsibility for daily operations.",
+  },
+];
+
 // Same addresses as content/about-me.md (a test checks they match).
 export const links = {
   github: "https://github.com/galamanodev",

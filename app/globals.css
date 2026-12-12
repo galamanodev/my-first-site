@@ -68,6 +68,29 @@ body {
   pointer-events: none;
 }
 
+/*
+  Experience illustration: each floor outline is almost all orange, and a
+  short gap keeps running around it. The outlines use pathLength="100",
+  so 100 = one lap: 85 orange + 15 gap.
+*/
+@keyframes laptop-trace {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+.laptop-trace {
+  stroke-dasharray: 85 15;
+  animation: laptop-trace 4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .laptop-trace {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;

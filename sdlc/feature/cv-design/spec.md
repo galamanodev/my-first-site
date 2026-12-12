@@ -53,7 +53,10 @@ In scope:
   - פסקה אחת בגוף ראשון, מילה במילה כמו ב-`about.text` ב-`app/lib/cv.ts`: לימודים ב-HIT עד 2027, בונה מקצה לקצה, מגשימים ומנהל רשת, בונה עם כלי AI (האתר הזה), ופתוח לפולסטאק, בקאנד, פרונטאנד או אבטחה. לא מתמקדת רק ב-AI ובאבטחה.
   - תמונה של גל (`public/me.jpg`, ריבוע 600×600): שחור-לבן במכשירים עם עכבר וצבעונית במעבר עכבר; בטלפון צבעונית תמיד. קובץ המקור לא בגיט.
 - Education: התואר ב-HIT עם "GPA 90 · Algorithms 2: 96 · Probability: 96", מגשימים וסדנת AIDD.
-- Experience: מנהל רשת (צה"ל) ומנהל מטבח ב"עלינא".
+- Experience (סוכם עם גל ב-2026-12-12):
+  - תווית "Experience" קטנה במרכז, כמו אצל הדמו.
+  - משמאל איור של מחשב נייד איזומטרי עם כוס ומסגרות כתומות, שצויר מאפס בקוד (`LaptopArt`) בסגנון הדמו. לא הועתק קובץ מהדמו.
+  - מימין שני כרטיסים, **בלי תאריכים** (החלטה של גל): "Network Administrator" / "IDF" / "Maintained and supported the unit's computer network and its users." ו-"Kitchen Manager" / "Alena Restaurant, Rishon LeZion" / "Led the kitchen team for two years: shift schedules, ordering supplies and full responsibility for daily operations."
 - Projects: האתר הזה עם הבוט, שחמט, איש תלוי וזיהוי פנים.
 - Contact: קישורים בלבד (GitHub, LinkedIn, Facebook, Instagram).
 - כפתור "Download Resume" מקשר ל-`/resume.pdf`. בינתיים יש שם PDF זמני של עמוד אחד ("Resume coming soon"). גל יחליף אותו בקובץ באותו שם, בלי לגעת בקוד.
