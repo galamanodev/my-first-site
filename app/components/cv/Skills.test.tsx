@@ -167,6 +167,14 @@ test("focusing a tool with the keyboard shows its detail", () => {
   );
 });
 
+test("moving keyboard focus away brings the hint back", () => {
+  render(<Skills />);
+  const tile = screen.getByRole("button", { name: "Python" });
+  fireEvent.focus(tile);
+  fireEvent.blur(tile);
+  expect(detail().textContent).toBe(HINT);
+});
+
 test("tapping a tool shows its detail, tapping it again hides it", () => {
   render(<Skills />);
   const linux = screen.getByRole("button", { name: "Linux" });

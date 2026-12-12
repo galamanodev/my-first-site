@@ -77,6 +77,24 @@ test("the top menu links to every section", () => {
   expect(hrefs).toEqual(SECTION_ORDER.map((id) => `#${id}`));
 });
 
+test("everything clickable is a real link or button with a name (spec 12)", () => {
+  const { container } = render(<Home />);
+  for (const link of container.querySelectorAll("a")) {
+    expect(link.getAttribute("href")).toBeTruthy();
+    const name = link.getAttribute("aria-label") ?? link.textContent ?? "";
+    expect(name.trim().length).toBeGreaterThan(0);
+  }
+  for (const button of container.querySelectorAll("button")) {
+    const name = button.getAttribute("aria-label") ?? button.textContent ?? "";
+    expect(name.trim().length).toBeGreaterThan(0);
+  }
+  // No click handlers on things the keyboard can't reach.
+  expect(container.querySelectorAll("[onclick]")).toHaveLength(0);
+  expect(
+    container.querySelectorAll('a[tabindex="-1"], button[tabindex="-1"]'),
+  ).toHaveLength(0);
+});
+
 test("the section list in cv.ts matches the page order", () => {
   expect(sections.map((section) => section.id)).toEqual(SECTION_ORDER);
 });

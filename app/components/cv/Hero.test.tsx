@@ -52,6 +52,12 @@ test("about-me.md never mentions Java (Gal never used it)", () => {
   expect(aboutMe).not.toMatch(/\bJava\b/);
 });
 
+test("Contact me jumps to the Contact section", () => {
+  render(<Hero />);
+  const link = screen.getByRole("link", { name: "Contact me" });
+  expect(link.getAttribute("href")).toBe("#contact");
+});
+
 test("Download Resume links to /resume.pdf", () => {
   render(<Hero />);
   const link = screen.getByRole("link", { name: "Download Resume" });

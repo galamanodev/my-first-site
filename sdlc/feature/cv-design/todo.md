@@ -4,4 +4,4 @@
 - [x] 2. Hero וכרטיס הקוד
 - [x] 3. Skills עם לוגואים ופירוט
 - [x] 4. About, Experience, Education, Projects, Contact
-- [ ] Checkpoint: גל בודק את האתר
+- [x] Checkpoint: גל בודק את האתר

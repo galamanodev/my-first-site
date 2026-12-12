@@ -72,6 +72,11 @@ test("everything is in one column, one under the other (no two sides)", () => {
   ).toBeTruthy();
 });
 
+test("there is no contact form (spec)", () => {
+  const { container } = render(<Contact />);
+  expect(container.querySelector("form")).toBeNull();
+});
+
 test("no phone number and no address (spec)", () => {
   const { container } = render(<Contact />);
   const text = container.textContent ?? "";
