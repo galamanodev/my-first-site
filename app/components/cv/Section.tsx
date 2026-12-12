@@ -14,7 +14,7 @@ export default function Section({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="mx-auto w-full max-w-5xl scroll-mt-20 px-4 py-20"
+      className="page-width scroll-mt-20 py-20"
     >
       <h2
         id={`${id}-title`}

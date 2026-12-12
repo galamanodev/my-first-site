@@ -7,9 +7,51 @@ export const site = {
     "Gal Amano is a Computer Science student at HIT who builds with AI and thinks like a defender. CV, skills, projects and contact.",
 };
 
-export const hero = {
-  headline:
-    "Hello, I'm Gal Amano, a Computer Science student who builds with AI and thinks like a defender.",
+// Parts with a `color` are highlighted; `lineBreak` starts a new line after the part.
+export const hero: {
+  headline: { text: string; color?: "pink" | "green"; lineBreak?: boolean }[];
+  tagline: string;
+} = {
+  headline: [
+    { text: "Hello,", lineBreak: true },
+    { text: " I'm " },
+    { text: "Gal Amano", color: "pink" },
+    { text: ", a " },
+    { text: "Computer Science student", color: "green" },
+    { text: " who builds with AI and thinks like a defender." },
+  ],
+  tagline: "Learning fast, building faster.",
+};
+
+// Same addresses as content/about-me.md (a test checks they match).
+export const links = {
+  github: "https://github.com/galamanodev",
+  linkedin: "https://www.linkedin.com/in/gal-amano-a70558376/",
+  facebook: "https://www.facebook.com/gal.amano.7",
+  instagram: "https://www.instagram.com/gal_amano/",
+  resume: "/resume.pdf",
+};
+
+// The "const coder = { ... }" card in the hero.
+export const coder = {
+  name: "Gal Amano",
+  skills: [
+    "Python",
+    "Java",
+    "C",
+    "C#",
+    "SQL",
+    "React",
+    "Next.js",
+    "PostgreSQL",
+    "Linux",
+    "Git",
+    "Vercel",
+    "Claude Code",
+  ],
+  hardWorker: true,
+  quickLearner: true,
+  problemSolver: true,
 };
 
 export type SectionId =

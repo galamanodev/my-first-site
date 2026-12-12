@@ -16,13 +16,11 @@ In scope:
 - Hero:
   - כותרת: "Hello, I'm **Gal Amano**, a **Computer Science student** who builds with AI and thinks like a defender."
   - שורה מתחת: "Learning fast, building faster."
-  - אייקונים ל-GitHub ול-LinkedIn, וכפתור "Download Resume".
-  - כרטיס קוד:
+  - כפתור "Download Resume".
+  - כרטיס קוד (עודכן ב-2026-12-12 לפי בקשת גל: אותו מבנה שדות כמו בכרטיס של הדמו, עם הפרטים של גל):
     ```js
     const coder = {
       name: "Gal Amano",
-      studying: "B.Sc. Computer Science @ HIT",
-      gpa: 90,
       skills: [
         "Python",
         "Java",
@@ -37,21 +35,23 @@ In scope:
         "Vercel",
         "Claude Code",
       ],
-      background: ["Magshimim graduate", "Network administrator (IDF)"],
-      curious: true,
+      hardWorker: true,
       quickLearner: true,
       problemSolver: true,
-      availableFrom: 2027,
-      hireable() {
-        return this.curious && this.quickLearner && this.problemSolver;
+      hireable: function () {
+        return this.hardWorker && this.problemSolver && this.skills.length >= 5;
       },
     };
     ```
+    בכרטיס עצמו ה-`return` מפורק לתנאי אחד בכל שורה, ואין בו גלילה הצידה. התואר, הממוצע והרקע מופיעים ב-Education וב-Experience.
+  - אייקונים בלחיצה: GitHub, LinkedIn, Facebook (`facebook.com/gal.amano.7`), Instagram (`instagram.com/gal_amano`). גם הם ב-`about-me.md`. (וואטסאפ ירד: הוא היה חושף מספר טלפון.)
+  - כפתור "Contact me" שקופץ לסקשן Contact, ליד "Download Resume".
+  - מראה (עודכן ב-2026-12-12): רקע כחול-כהה עם הילה סגולה ורשת קווים עדינה מאחורי ה-Hero, השם בורוד, התפקיד בירוק, הכרטיס והפתיח ממורכזים זה מול זה.
 - Skills: כל כישור מ-`about-me.md` מוצג כאייקון (הלוגו של הכלי). במעבר עכבר, בפוקוס מהמקלדת או בנגיעה בטלפון נפתח פירוט של הכלי עצמו: השם שלו, ושורה קצרה שמסבירה מה הוא (למשל "PostgreSQL: an open-source relational database"). הפירוט מסביר את הכלי, לא מה גל עשה איתו.
 - Education: התואר ב-HIT עם "GPA 90 · Algorithms 2: 96 · Probability: 96", מגשימים וסדנת AIDD.
 - Experience: מנהל רשת (צה"ל) ומנהל מטבח ב"עלינא".
 - Projects: האתר הזה עם הבוט, שחמט, איש תלוי וזיהוי פנים.
-- Contact: קישורים בלבד (GitHub, LinkedIn).
+- Contact: קישורים בלבד (GitHub, LinkedIn, Facebook, Instagram).
 - כפתור "Download Resume" מקשר ל-`/resume.pdf`. בינתיים יש שם PDF זמני של עמוד אחד ("Resume coming soon"). גל יחליף אותו בקובץ באותו שם, בלי לגעת בקוד.
 - כותרת הלשונית ותיאור הדף (`metadata`) מעודכנים. התיאור כרגע "Hello World".
 - `content/about-me.md`: הממוצע מתעדכן מ-85 ל-90, כדי שהבוט והאתר יגידו אותו דבר.
@@ -71,8 +71,8 @@ Out of scope:
 ## Success criteria
 
 1. הדף מציג את כל הסקשנים לפי הסדר: Hero, About, Experience, Skills, Education, Projects, Contact. לכל סקשן יש כותרת וקישור מהתפריט העליון שקופץ אליו.
-2. ב-Hero מופיעים הכותרת והשורה מתחתיה בדיוק כמו ב-Scope, וכרטיס הקוד עם כל השדות שלו (כולל `gpa: 90` ו-`quickLearner: true`).
-3. קישורי GitHub ו-LinkedIn מובילים לכתובות שב-`about-me.md`, נפתחים בלשונית חדשה (`rel="noopener noreferrer"`), ויש להם שם נגיש.
+2. ב-Hero מופיעים הכותרת והשורה מתחתיה בדיוק כמו ב-Scope, וכרטיס הקוד עם השדות שלו בדיוק לפי הסדר: `name`, `skills`, `hardWorker`, `quickLearner`, `problemSolver`, `hireable`.
+3. קישורי GitHub, LinkedIn, Facebook ו-Instagram מובילים לכתובות שב-`about-me.md`, נפתחים בלשונית חדשה (`rel="noopener noreferrer"`), ויש להם שם נגיש.
 4. "Download Resume" מקשר ל-`/resume.pdf`, והקובץ קיים ב-`public/`.
 5. כל כישור ב-Skills הוא אייקון עם שם נגיש. הפירוט שלו (השם ושורה שמסבירה מה הכלי) נפתח במעבר עכבר, בפוקוס מהמקלדת ובנגיעה, ונסגר ב-Esc או ביציאה.
 6. Education מציג "GPA 90", "Algorithms 2: 96" ו-"Probability: 96". `about-me.md` אומר 90.

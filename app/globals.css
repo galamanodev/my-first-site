@@ -1,17 +1,19 @@
 @import "tailwindcss";
 
 /*
-  CV site colors: dark navy and one accent.
-  Contrast against --color-ink (#0b1120):
-  fg #e2e8f0 ≈ 15:1, muted #94a3b8 ≈ 7:1, accent #38bdf8 ≈ 8.8:1 (all ≥ 4.5:1).
+  CV site colors: very dark navy, a purple glow, pink and green highlights.
+  Contrast against --color-ink (#0d1224):
+  fg #e2e8f0 ≈ 15:1, muted #94a3b8 ≈ 7:1, accent (green) #16f2b3 ≈ 12:1,
+  pink #f472b6 ≈ 6.8:1 (all ≥ 4.5:1). Buttons: white on pink-600 / violet-600 ≥ 4.6:1.
 */
 @theme {
-  --color-ink: #0b1120;
-  --color-panel: #111a2e;
-  --color-line: #1e2a44;
+  --color-ink: #0d1224;
+  --color-panel: #0a0d37;
+  --color-line: #1b2c68;
   --color-fg: #e2e8f0;
   --color-muted: #94a3b8;
-  --color-accent: #38bdf8;
+  --color-accent: #16f2b3;
+  --color-pink: #f472b6;
 }
 
 @theme inline {
@@ -20,9 +22,50 @@
 }
 
 body {
-  background: var(--color-ink);
+  background-color: var(--color-ink);
+  /* A soft purple glow at the top of the page. */
+  background-image: radial-gradient(
+    ellipse 70% 45% at 50% -5%,
+    rgb(139 92 246 / 0.22),
+    transparent 70%
+  );
+  background-repeat: no-repeat;
   color: var(--color-fg);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/*
+  Page width, like the inspiration site: 1rem margins on phones,
+  72px on wide screens, never wider than 1376px.
+*/
+.page-width {
+  width: min(1376px, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+@media (min-width: 1024px) {
+  .page-width {
+    width: min(1376px, calc(100% - 144px));
+  }
+}
+
+/* Faint grid lines that fade out toward the edges (used behind the hero). */
+.bg-grid {
+  position: relative;
+  isolation: isolate;
+}
+
+.bg-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(to right, rgb(148 163 184 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(148 163 184 / 0.07) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 60% 60% at 50% 45%, black, transparent);
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {

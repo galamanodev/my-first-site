@@ -80,6 +80,8 @@
 
 - GitHub: https://github.com/galamanodev
 - LinkedIn: https://www.linkedin.com/in/gal-amano-a70558376/
+- Facebook: https://www.facebook.com/gal.amano.7
+- Instagram: https://www.instagram.com/gal_amano/
 
 ## מה הבוט לא עונה עליו
 
