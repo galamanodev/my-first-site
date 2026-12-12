@@ -167,6 +167,21 @@ test("focusing a tool with the keyboard shows its detail", () => {
   );
 });
 
+test("on a real touch device, a second tap closes the detail", () => {
+  render(<Skills />);
+  const tile = screen.getByRole("button", { name: "Linux" });
+  // A real tap: the browser fires an emulated mouseenter and focus, then click.
+  const tap = () => {
+    fireEvent.mouseEnter(tile);
+    fireEvent.focus(tile);
+    fireEvent.click(tile);
+  };
+  tap();
+  expect(detail().textContent).toContain("Daily work at Magshimim");
+  tap();
+  expect(detail().textContent).toBe(HINT);
+});
+
 test("moving keyboard focus away brings the hint back", () => {
   render(<Skills />);
   const tile = screen.getByRole("button", { name: "Python" });

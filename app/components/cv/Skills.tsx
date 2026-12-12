@@ -58,11 +58,13 @@ export default function Skills() {
                 onMouseLeave={() => setHovered(null)}
                 onFocus={() => setHovered(item.name)}
                 onBlur={() => setHovered(null)}
-                onClick={() =>
-                  setPinned((current) =>
-                    current === item.name ? null : item.name,
-                  )
-                }
+                onClick={() => {
+                  // A second tap closes it. On touch screens the tap also
+                  // fired an emulated mouseenter / focus, so clear that too.
+                  const next = pinned === item.name ? null : item.name;
+                  setPinned(next);
+                  if (next === null) setHovered(null);
+                }}
                 style={{ backgroundColor: item.bg }}
                 className={`flex size-16 items-center justify-center rounded-2xl border border-white/10 shadow-md shadow-black/40 transition duration-200 sm:size-[72px] ${
                   isActive
