@@ -42,6 +42,16 @@ test("the photo is grey only on devices with a mouse, and turns to color on hove
   expect(photo.className).not.toMatch(/(^|\s)grayscale(\s|$)/);
 });
 
+test("the photo's color change only animates for visitors who allow motion (spec 9)", () => {
+  render(<About />);
+  const photo = screen.getByRole("img", { name: "Gal Amano" });
+  const classes = photo.className.split(/\s+/);
+  for (const name of classes) {
+    if (/(transition|duration)/.test(name))
+      expect(name).toMatch(/^motion-safe:/);
+  }
+});
+
 test("public/me.jpg is a small JPEG", () => {
   const file = join(process.cwd(), "public", "me.jpg");
   const bytes = readFileSync(file);

@@ -65,10 +65,10 @@ export default function Skills() {
                   if (next === null) setHovered(null);
                 }}
                 style={{ backgroundColor: item.bg }}
-                className={`flex size-16 items-center justify-center rounded-2xl border border-white/10 shadow-md shadow-black/40 transition duration-200 sm:size-[72px] ${
+                className={`flex size-16 items-center justify-center rounded-2xl border border-white/10 shadow-md shadow-black/40 motion-safe:transition motion-safe:duration-200 sm:size-[72px] ${
                   isActive
-                    ? "-translate-y-1.5 -rotate-6 shadow-lg shadow-violet-600/50 ring-2 ring-white/70"
-                    : "hover:-translate-y-0.5"
+                    ? "shadow-lg ring-2 shadow-violet-600/50 ring-white/70 motion-safe:-translate-y-1.5 motion-safe:-rotate-6"
+                    : "motion-safe:hover:-translate-y-0.5"
                 }`}
               >
                 <Image

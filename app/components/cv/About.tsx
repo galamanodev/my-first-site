@@ -1,4 +1,4 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import { about } from "../../lib/cv";
 
 // Text on the left, photo in the middle, and a vertical "ABOUT ME" label on
@@ -40,7 +40,7 @@ export default function About() {
         width={about.photo.size}
         height={about.photo.size}
         sizes="(min-width: 1024px) 300px, 240px"
-        className="size-60 rounded-lg object-cover transition duration-500 lg:order-2 lg:mt-[42px] lg:ml-auto lg:size-[300px] [@media(hover:hover)]:grayscale [@media(hover:hover)]:hover:grayscale-0"
+        className="size-60 rounded-lg object-cover motion-safe:transition motion-safe:duration-500 lg:order-2 lg:mt-[42px] lg:ml-auto lg:size-[300px] [@media(hover:hover)]:grayscale [@media(hover:hover)]:hover:grayscale-0"
       />
     </section>
   );

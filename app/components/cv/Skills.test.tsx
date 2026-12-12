@@ -147,6 +147,20 @@ test("screen readers get the detail once: from the live region, not also as a de
   expect(detail().getAttribute("aria-live")).toBe("polite");
 });
 
+test("the tile lift and turn only move for visitors who allow motion (spec 9)", () => {
+  render(<Skills />);
+  const tile = screen.getByRole("button", { name: "Python" });
+  fireEvent.click(tile);
+  const classes = tile.className.split(/\s+/);
+  // Every transform / transition class is behind motion-safe:.
+  for (const name of classes) {
+    if (/(translate|rotate|transition)/.test(name)) {
+      expect(name).toMatch(/^motion-safe:/);
+    }
+  }
+  expect(classes).toContain("motion-safe:-rotate-6");
+});
+
 test("before any tool is chosen, the detail line shows a hint", () => {
   render(<Skills />);
   expect(detail().textContent).toBe(HINT);
