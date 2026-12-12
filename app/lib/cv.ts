@@ -1,4 +1,4 @@
-﻿// All the text on the CV page lives here. Components only display it,
+// All the text on the CV page lives here. Components only display it,
 // so fixing a sentence never means touching a component.
 
 export const site = {
