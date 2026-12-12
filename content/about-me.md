@@ -33,11 +33,12 @@
 ## לימודים
 
 - תואר ראשון במדעי המחשב, HIT – מכון טכנולוגי חולון (שנה ג', צפוי לסיים ב-2027)
-  - ממוצע: 85
+  - ממוצע: 90
   - ציונים בולטים: אלגוריתמים 2 – 96, הסתברות – 96
 - סדנת AIDD (AI-Driven Development) — במסגרתה נבנה האתר הזה
 - בוגר תוכנית מגשימים (3 שנים) — מסלול משולב סייבר ותכנות:
-  - תכנות ב-C, Python ו-Java
+  - תכנות ב-C וב-Python. C הייתה שפת התכנות הראשונה שגל למד, והוא מכיר אותה לעומק
+  - עבודה יומיומית ב-Linux
   - אבטחת רשתות ותקשורת ברמה גבוהה — פרוטוקולים, מודל השכבות ועוד
 
 ## ניסיון
@@ -47,8 +48,8 @@
 
 ## כישורים טכניים
 
-- שפות: Python, C, C#, Java, SQL, HTML & CSS
-- פיתוח ווב: React, Next.js, פריסה ב-Vercel
+- שפות: Python, C, C#, SQL, HTML & CSS
+- פיתוח ווב: React, Next.js, TypeScript, Tailwind CSS, פריסה ב-Vercel
 - מסדי נתונים: PostgreSQL, תכנון מסדי נתונים
 - AI: Claude Code וכלי AI לפיתוח, AI agent pipelines
 - תשתיות ואבטחה: Linux, רשתות תקשורת ופרוטוקולים, אבטחת רשתות
@@ -78,8 +79,11 @@
 
 ## יצירת קשר
 
+- אימייל: gal.amano.dev@gmail.com
 - GitHub: https://github.com/galamanodev
 - LinkedIn: https://www.linkedin.com/in/gal-amano-a70558376/
+- Facebook: https://www.facebook.com/gal.amano.7
+- Instagram: https://www.instagram.com/gal_amano/
 
 ## מה הבוט לא עונה עליו
 

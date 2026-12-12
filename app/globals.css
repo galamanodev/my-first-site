@@ -1,26 +1,123 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+  CV site colors: very dark navy, a purple glow, pink and green highlights.
+  Contrast against --color-ink (#0d1224):
+  fg #e2e8f0 ≈ 15:1, muted #94a3b8 ≈ 7:1, accent (green) #16f2b3 ≈ 12:1,
+  pink #f472b6 ≈ 6.8:1 (all ≥ 4.5:1). Buttons: white on pink-600 / violet-600 ≥ 4.6:1.
+*/
+@theme {
+  --color-ink: #0d1224;
+  --color-panel: #0a0d37;
+  --color-line: #1b2c68;
+  --color-fg: #e2e8f0;
+  --color-muted: #94a3b8;
+  --color-accent: #16f2b3;
+  --color-pink: #f472b6;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+body {
+  background-color: var(--color-ink);
+  /* A soft purple glow at the top of the page. */
+  background-image: radial-gradient(
+    ellipse 70% 45% at 50% -5%,
+    rgb(139 92 246 / 0.22),
+    transparent 70%
+  );
+  background-repeat: no-repeat;
+  color: var(--color-fg);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/*
+  Page width, like the inspiration site: 1rem margins on phones,
+  72px on wide screens, never wider than 1376px.
+*/
+.page-width {
+  width: min(1376px, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+@media (min-width: 1024px) {
+  .page-width {
+    width: min(1376px, calc(100% - 144px));
   }
 }
 
-body {
-  background: #000000;
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Faint grid lines that fade out toward the edges (used behind the hero). */
+.bg-grid {
+  position: relative;
+  isolation: isolate;
+}
+
+.bg-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(to right, rgb(148 163 184 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(148 163 184 / 0.07) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 60% 60% at 50% 45%, black, transparent);
+  pointer-events: none;
+}
+
+/*
+  Experience illustration: each floor outline is almost all orange, and a
+  short gap keeps running around it. The outlines use pathLength="100",
+  so 100 = one lap: 85 orange + 15 gap.
+*/
+@keyframes laptop-trace {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+.laptop-trace {
+  stroke-dasharray: 85 15;
+  animation: laptop-trace 4s linear infinite;
+}
+
+/* Education illustration: the floating icons bob gently up and down. */
+@keyframes edu-float {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-7px);
+  }
+}
+
+.edu-float {
+  animation: edu-float 2.6s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edu-float {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .laptop-trace {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }

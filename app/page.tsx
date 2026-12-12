@@ -1,14 +1,27 @@
-import GuessNumberGame from "./components/GuessNumberGame";
+import About from "./components/cv/About";
+import Contact from "./components/cv/Contact";
+import Education from "./components/cv/Education";
+import Experience from "./components/cv/Experience";
+import Footer from "./components/cv/Footer";
+import Hero from "./components/cv/Hero";
+import Navbar from "./components/cv/Navbar";
+import Projects from "./components/cv/Projects";
+import Skills from "./components/cv/Skills";
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-1 flex-col items-center justify-center gap-6 bg-black px-6 text-center">
-      <h1 className="bg-gradient-to-r from-white via-zinc-300 to-zinc-500 bg-clip-text text-6xl font-bold tracking-tight text-transparent sm:text-8xl">
-        Gal Amano
-      </h1>
-      <div className="mt-10 flex w-full justify-center">
-        <GuessNumberGame />
-      </div>
-    </main>
+    <>
+      <Navbar />
+      <main className="flex flex-1 flex-col">
+        <Hero />
+        <About />
+        <Experience />
+        <Skills />
+        <Education />
+        <Projects />
+        <Contact />
+      </main>
+      <Footer />
+    </>
   );
 }
