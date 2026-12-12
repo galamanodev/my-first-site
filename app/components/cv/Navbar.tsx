@@ -14,7 +14,9 @@ export default function Navbar() {
         >
           Gal Amano
         </a>
-        <div className="flex items-center gap-1 overflow-x-auto">
+        {/* p-1.5: overflow-x-auto also clips vertically, so leave room for
+            the keyboard focus outline. */}
+        <div className="flex items-center gap-1 overflow-x-auto p-1.5">
           {rest.map((section) => (
             <a
               key={section.id}

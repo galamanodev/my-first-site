@@ -95,6 +95,15 @@ test("everything clickable is a real link or button with a name (spec 12)", () =
   ).toHaveLength(0);
 });
 
+test("the menu's scroll area leaves room for the keyboard focus outline", () => {
+  render(<Home />);
+  const nav = screen.getByRole("navigation", { name: "Main" });
+  const scroller = nav.querySelector(".overflow-x-auto") as HTMLElement;
+  // overflow-x also clips vertically: padding keeps the 2px outline (+2px
+  // offset) inside it.
+  expect(scroller.className.split(/\s+/)).toContain("p-1.5");
+});
+
 test("the section list in cv.ts matches the page order", () => {
   expect(sections.map((section) => section.id)).toEqual(SECTION_ORDER);
 });
