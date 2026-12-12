@@ -1,10 +1,21 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
+import { sections, site } from "./lib/cv";
 import Home from "./page";
 
 afterEach(cleanup);
 
-test("no longer shows the name heading", () => {
+const SECTION_ORDER = [
+  "hero",
+  "about",
+  "experience",
+  "skills",
+  "education",
+  "projects",
+  "contact",
+];
+
+test("no longer shows the old name-only heading", () => {
   render(<Home />);
   expect(screen.queryByRole("heading", { name: "Gal Amano" })).toBeNull();
 });
@@ -19,4 +30,59 @@ test("no longer shows the guess the number game", () => {
   expect(
     screen.queryByRole("heading", { name: "Guess the number" }),
   ).toBeNull();
+});
+
+test("shows the 7 sections in order, each with an id", () => {
+  const { container } = render(<Home />);
+  const ids = Array.from(container.querySelectorAll("main > section")).map(
+    (section) => section.id,
+  );
+  expect(ids).toEqual(SECTION_ORDER);
+});
+
+test("every section has a heading", () => {
+  const { container } = render(<Home />);
+  for (const id of SECTION_ORDER) {
+    const section = container.querySelector(`section#${id}`) as HTMLElement;
+    expect(within(section).getAllByRole("heading").length).toBeGreaterThan(0);
+  }
+});
+
+test("the hero has the page's only h1", () => {
+  render(<Home />);
+  expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+});
+
+test("the other sections have h2 headings in order", () => {
+  render(<Home />);
+  const names = screen
+    .getAllByRole("heading", { level: 2 })
+    .map((heading) => heading.textContent);
+  expect(names).toEqual([
+    "About",
+    "Experience",
+    "Skills",
+    "Education",
+    "Projects",
+    "Contact",
+  ]);
+});
+
+test("the top menu links to every section", () => {
+  render(<Home />);
+  const nav = screen.getByRole("navigation", { name: "Main" });
+  const hrefs = within(nav)
+    .getAllByRole("link")
+    .map((link) => link.getAttribute("href"));
+  expect(hrefs).toEqual(SECTION_ORDER.map((id) => `#${id}`));
+});
+
+test("the section list in cv.ts matches the page order", () => {
+  expect(sections.map((section) => section.id)).toEqual(SECTION_ORDER);
+});
+
+test("the tab title and description are set", () => {
+  expect(site.title).toBe("Gal Amano · Computer Science Student");
+  expect(site.description).not.toBe("Hello World");
+  expect(site.description.length).toBeGreaterThan(20);
 });

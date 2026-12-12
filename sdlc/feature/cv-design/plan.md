@@ -58,9 +58,12 @@ Spec: [spec.md](spec.md) (Approved 2026-12-11)
 
 - [x] /sdlc:spec: approved 2026-12-11 after 6 questions
 - [x] /sdlc:plan: 4 tasks + checkpoint
-- [ ] /sdlc:build
+- [x] /sdlc:build
 - [ ] /sdlc:test
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
 
 ## Test evidence
+
+- 2026-12-12 · task 1 RED · `npx vitest run app/page.test.tsx` → failed: cannot resolve `./lib/cv` (expected, not written yet)
+- 2026-12-12 · task 1 GREEN · `cv.ts` (site, hero headline, 7 sections), `Navbar` (`aria-label="Main"`, `#id` links), `Section` (h2 + `scroll-mt`), hero h1, colors in `@theme` (contrast noted in `globals.css`), smooth scroll only without reduced motion, metadata from `cv.ts`. `npm ci` first (this machine was missing `react-markdown` / `@anthropic-ai/sdk` from the lockfile). `npm run check` → lint clean, typecheck ok, prettier ok, 7 files / 196 tests passed (8 new in `page.test.tsx`). `npm run dev`: tab title correct, menu, navy background, chat button in the corner
