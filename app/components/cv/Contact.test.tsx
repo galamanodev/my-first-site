@@ -27,7 +27,7 @@ test("shows Get in touch: and the email, which opens a new message", () => {
 
 test("the links are GitHub, LinkedIn, Facebook, Instagram, Resume, in order", () => {
   render(<Contact />);
-  const list = screen.getByRole("list", { name: "Links" });
+  const list = screen.getByRole("list", { name: "Contact links" });
   const links = within(list).getAllByRole("link");
   expect(links.map((link) => link.textContent)).toEqual([
     "GitHub",
@@ -65,7 +65,7 @@ test("everything is in one column, one under the other (no two sides)", () => {
   const section = container.querySelector("section#contact") as HTMLElement;
   expect(section.className).not.toMatch(/grid-cols/);
   // The closing paragraph comes after the links in the page.
-  const links = screen.getByRole("list", { name: "Links" });
+  const links = screen.getByRole("list", { name: "Contact links" });
   const signature = screen.getByText("— Gal Amano");
   expect(
     links.compareDocumentPosition(signature) & Node.DOCUMENT_POSITION_FOLLOWING,

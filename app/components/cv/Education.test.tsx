@@ -19,7 +19,7 @@ test("the section is the Education section, titled Education", () => {
 
 test("shows two cards in order: the degree, then Magshimim", () => {
   render(<Education />);
-  const list = screen.getByRole("list", { name: "Education" });
+  const list = screen.getByRole("list", { name: "Education history" });
   // Only the cards themselves (the grade tags are a list inside a card).
   const cards = within(list)
     .getAllByRole("listitem")
@@ -74,7 +74,7 @@ test("the illustration is decorative and sits on the left, before the cards", ()
   const art = container.querySelector('svg[data-art="education"]');
   expect(art).toBeTruthy();
   expect(art?.getAttribute("aria-hidden")).toBe("true");
-  const list = screen.getByRole("list", { name: "Education" });
+  const list = screen.getByRole("list", { name: "Education history" });
   // The illustration comes first in the page, with no order swap.
   expect(
     art!.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING,

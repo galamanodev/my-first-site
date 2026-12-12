@@ -41,7 +41,10 @@ export default function Contact() {
           {links.email}
         </a>
 
-        <ul aria-label="Links" className="mt-8 flex flex-wrap gap-x-7 gap-y-3">
+        <ul
+          aria-label="Contact links"
+          className="mt-8 flex flex-wrap gap-x-7 gap-y-3"
+        >
           {social.map((item) => (
             <li key={item.label}>
               <a

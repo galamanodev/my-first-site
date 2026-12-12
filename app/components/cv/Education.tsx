@@ -37,7 +37,7 @@ export default function Education() {
           <EducationArt className="w-full max-w-[440px]" />
         </div>
 
-        <ul aria-label="Education" className="flex flex-col gap-6">
+        <ul aria-label="Education history" className="flex flex-col gap-6">
           {education.map((item) => (
             <li
               key={item.title}
