@@ -48,6 +48,10 @@ test.each([
   },
 );
 
+test("about-me.md never mentions Java (Gal never used it)", () => {
+  expect(aboutMe).not.toMatch(/\bJava\b/);
+});
+
 test("Download Resume links to /resume.pdf", () => {
   render(<Hero />);
   const link = screen.getByRole("link", { name: "Download Resume" });

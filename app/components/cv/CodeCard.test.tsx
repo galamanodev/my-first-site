@@ -18,7 +18,7 @@ test("the skills list starts on the same line as skills:", () => {
   const line = codeText()
     .split("\n")
     .find((l) => l.trim().startsWith("skills:"));
-  expect(line?.trim()).toBe('skills: ["Python", "Java", "C", "C#",');
+  expect(line?.trim()).toBe('skills: ["Python", "C", "C#", "SQL",');
 });
 
 test("has exactly these fields, in this order", () => {
@@ -69,11 +69,14 @@ test("no line of code is longer than 44 characters", () => {
   expect(longest).toBeLessThanOrEqual(44);
 });
 
-test("lists the 12 main skills, in order", () => {
+test("never mentions Java (Gal never used it)", () => {
+  expect(codeText()).not.toMatch(/\bJava\b/);
+});
+
+test("lists the 11 main skills, in order", () => {
   const text = codeText();
   const skills = [
     "Python",
-    "Java",
     "C",
     "C#",
     "SQL",

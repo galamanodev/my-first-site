@@ -1,5 +1,6 @@
 import { experience } from "../../lib/cv";
 import LaptopArt from "./LaptopArt";
+import SectionLabel from "./SectionLabel";
 
 // A person-in-a-frame icon, drawn for this site.
 function RoleIcon() {
@@ -28,18 +29,7 @@ export default function Experience() {
       aria-labelledby="experience-title"
       className="page-width scroll-mt-20 py-20"
     >
-      <div className="relative mb-14 flex justify-center">
-        <span
-          aria-hidden="true"
-          className="absolute top-1/2 left-1/2 h-px w-48 -translate-x-1/2 bg-gradient-to-r from-transparent via-violet-500/60 to-transparent"
-        />
-        <h2
-          id="experience-title"
-          className="relative rounded-md bg-violet-950/80 px-4 py-2 text-lg font-medium text-fg"
-        >
-          Experience
-        </h2>
-      </div>
+      <SectionLabel id="experience-title">Experience</SectionLabel>
 
       <div className="grid items-center gap-12 lg:grid-cols-2">
         <div className="flex justify-center">

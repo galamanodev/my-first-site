@@ -1,4 +1,4 @@
-// All the text on the CV page lives here. Components only display it,
+﻿// All the text on the CV page lives here. Components only display it,
 // so fixing a sentence never means touching a component.
 
 export const site = {
@@ -47,6 +47,120 @@ export const experience: { role: string; place: string; summary: string }[] = [
   },
 ];
 
+// The Skills section: one tile per tool, and what Gal did with it.
+// Lines approved by Gal word for word on 2026-12-12. Logos: Devicon (MIT),
+// in public/skills. Each tile looks like an app icon: `bg` is the brand
+// color, and `tone` says how the logo is drawn on it: "white" (a white
+// silhouette), "original" (its own colors) or "invert" (black turned white).
+export const skills: {
+  name: string;
+  logo: string;
+  bg: string;
+  tone: "white" | "original" | "invert";
+  detail: string;
+}[] = [
+  {
+    name: "Python",
+    logo: "/skills/python.svg",
+    bg: "#3776AB",
+    tone: "white",
+    detail: "Built a face recognition system at Magshimim",
+  },
+  {
+    name: "C",
+    logo: "/skills/c.svg",
+    bg: "#283593",
+    tone: "white",
+    detail: "My first programming language, learned in depth at Magshimim",
+  },
+  {
+    name: "C#",
+    logo: "/skills/csharp-plain.svg",
+    bg: "#68217A",
+    tone: "white",
+    detail: "Comfortable with the language and its object-oriented style",
+  },
+  {
+    name: "HTML",
+    logo: "/skills/html5-plain.svg",
+    bg: "#E34F26",
+    tone: "white",
+    detail: "Building web pages, including this site",
+  },
+  {
+    name: "CSS",
+    logo: "/skills/css3-plain.svg",
+    bg: "#663399",
+    tone: "white",
+    detail: "Layout and styling for this site",
+  },
+  {
+    name: "TypeScript",
+    logo: "/skills/typescript-plain.svg",
+    bg: "#3178C6",
+    tone: "white",
+    detail: "This site and its chatbot are written in TypeScript",
+  },
+  {
+    name: "React",
+    logo: "/skills/react.svg",
+    bg: "#20232A",
+    tone: "original",
+    detail: "The interface of this site, including the chat window",
+  },
+  {
+    name: "Next.js",
+    logo: "/skills/nextjs.svg",
+    bg: "#000000",
+    tone: "invert",
+    detail: "This site: the pages and the server route behind the chatbot",
+  },
+  {
+    name: "Tailwind",
+    logo: "/skills/tailwindcss.svg",
+    bg: "#0F172A",
+    tone: "original",
+    detail: "All of this site's design",
+  },
+  {
+    name: "Vercel",
+    logo: "/skills/vercel.svg",
+    bg: "#000000",
+    tone: "white",
+    detail: "Deploying this site",
+  },
+  {
+    name: "PostgreSQL",
+    logo: "/skills/postgresql-plain.svg",
+    bg: "#336791",
+    tone: "white",
+    detail: "Familiar with relational databases and SQL",
+  },
+  {
+    name: "Linux",
+    logo: "/skills/linux.webp",
+    bg: "#FCC624",
+    tone: "original",
+    detail:
+      "Daily work at Magshimim, and as a network administrator in the IDF",
+  },
+  {
+    name: "Git & GitHub",
+    logo: "/skills/git.svg",
+    bg: "#F05032",
+    tone: "white",
+    detail:
+      "Every change to this site goes through Git, with pull requests and automated tests on GitHub",
+  },
+  {
+    name: "Claude Code",
+    logo: "/skills/claude.svg",
+    bg: "#D97757",
+    tone: "white",
+    detail: "My everyday work tool. I use it for everything",
+  },
+];
+
 // Same addresses as content/about-me.md (a test checks they match).
 export const links = {
   github: "https://github.com/galamanodev",
@@ -61,7 +175,6 @@ export const coder = {
   name: "Gal Amano",
   skills: [
     "Python",
-    "Java",
     "C",
     "C#",
     "SQL",

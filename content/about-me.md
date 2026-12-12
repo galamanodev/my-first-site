@@ -37,7 +37,7 @@
   - ציונים בולטים: אלגוריתמים 2 – 96, הסתברות – 96
 - סדנת AIDD (AI-Driven Development) — במסגרתה נבנה האתר הזה
 - בוגר תוכנית מגשימים (3 שנים) — מסלול משולב סייבר ותכנות:
-  - תכנות ב-C, Python ו-Java
+  - תכנות ב-C וב-Python
   - אבטחת רשתות ותקשורת ברמה גבוהה — פרוטוקולים, מודל השכבות ועוד
 
 ## ניסיון
@@ -47,8 +47,8 @@
 
 ## כישורים טכניים
 
-- שפות: Python, C, C#, Java, SQL, HTML & CSS
-- פיתוח ווב: React, Next.js, פריסה ב-Vercel
+- שפות: Python, C, C#, SQL, HTML & CSS
+- פיתוח ווב: React, Next.js, TypeScript, Tailwind CSS, פריסה ב-Vercel
 - מסדי נתונים: PostgreSQL, תכנון מסדי נתונים
 - AI: Claude Code וכלי AI לפיתוח, AI agent pipelines
 - תשתיות ואבטחה: Linux, רשתות תקשורת ופרוטוקולים, אבטחת רשתות
