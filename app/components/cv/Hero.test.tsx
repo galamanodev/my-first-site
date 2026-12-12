@@ -48,6 +48,11 @@ test.each([
   },
 );
 
+test("about-me.md backs the C and Linux lines in Skills, so the bot can answer", () => {
+  expect(aboutMe).toMatch(/C הייתה שפת התכנות הראשונה/);
+  expect(aboutMe).toMatch(/עבודה יומיומית ב-Linux/);
+});
+
 test("about-me.md never mentions Java (Gal never used it)", () => {
   expect(aboutMe).not.toMatch(/\bJava\b/);
 });
