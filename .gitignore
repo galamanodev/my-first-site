@@ -36,6 +36,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# original photo (the site uses the cropped public/me.jpg)
+/me-original.*
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

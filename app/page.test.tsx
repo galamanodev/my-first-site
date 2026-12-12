@@ -59,7 +59,7 @@ test("the other sections have h2 headings in order", () => {
     .getAllByRole("heading", { level: 2 })
     .map((heading) => heading.textContent);
   expect(names).toEqual([
-    "About",
+    "About me",
     "Experience",
     "Skills",
     "Education",

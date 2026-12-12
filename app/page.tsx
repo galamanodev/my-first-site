@@ -1,3 +1,4 @@
+import About from "./components/cv/About";
 import Hero from "./components/cv/Hero";
 import Navbar from "./components/cv/Navbar";
 import Section from "./components/cv/Section";
@@ -8,7 +9,7 @@ export default function Home() {
       <Navbar />
       <main className="flex flex-1 flex-col">
         <Hero />
-        <Section id="about" title="About" />
+        <About />
         <Section id="experience" title="Experience" />
         <Section id="skills" title="Skills" />
         <Section id="education" title="Education" />
