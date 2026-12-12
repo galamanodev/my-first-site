@@ -68,6 +68,25 @@ export const education: {
   },
 ];
 
+// The Projects section: only this site (Gal's decision on 2026-12-12; the
+// repository is private, so no links). Approved word for word.
+export const project = {
+  name: "Personal Portfolio + AI Chat",
+  tools: [
+    "Next.js",
+    "React",
+    "TypeScript",
+    "Tailwind",
+    "Claude API",
+    "Vitest",
+    "GitHub Actions",
+    "Vercel",
+  ],
+  myRole: "Solo Developer",
+  description:
+    "This site, built during the AIDD (AI-Driven Development) workshop with Claude Code. A CV page with an AI chatbot in the corner that answers questions about me: it runs on the Claude API, streams its answers, and is protected by rate and usage limits. Every change went through a small pull request with automated tests.",
+};
+
 // The Skills section: one tile per tool, and what Gal did with it.
 // Lines approved by Gal word for word on 2026-12-12. Logos: Devicon (MIT),
 // in public/skills. Each tile looks like an app icon: `bg` is the brand

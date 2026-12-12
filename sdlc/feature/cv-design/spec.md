@@ -67,7 +67,12 @@ In scope:
   - תווית "Experience" קטנה במרכז, כמו אצל הדמו.
   - משמאל איור של מחשב נייד איזומטרי עם כוס ומסגרות כתומות, שצויר מאפס בקוד (`LaptopArt`) בסגנון הדמו. לא הועתק קובץ מהדמו.
   - מימין שני כרטיסים, **בלי תאריכים** (החלטה של גל): "Network Administrator" / "IDF" / "Maintained and supported the unit's computer network and its users." ו-"Kitchen Manager" / "Alena Restaurant, Rishon LeZion" / "Led the kitchen team for two years: shift schedules, ordering supplies and full responsibility for daily operations."
-- Projects: האתר הזה עם הבוט, שחמט, איש תלוי וזיהוי פנים.
+- Projects (סוכם עם גל ב-2026-12-12, בסגנון הדמו):
+  - תווית "Projects" ממורכזת, כמו בשאר הסקשנים (גל ביקש, במקום התווית משמאל של הדמו).
+  - התיאור בשורות משלו מתחת ל-`description:`, עם הזחה אחידה לכל השורות.
+  - **פרויקט אחד בלבד: האתר הזה.** השחמט, האיש התלוי וזיהוי הפנים ממגשימים לא מוצגים (הקוד של זיהוי הפנים אבד), אבל נשארים ב-`about-me.md` ובשורת Python ב-Skills.
+  - כרטיס קוד אחד רחב במרכז: `const project = { name, tools, myRole, description }`, הנוסח ב-`project` ב-`app/lib/cv.ts` (אושר מילה במילה). כאן מוזכרת סדנת AIDD.
+  - **בלי קישורים**: המאגר פרטי, וגל לא רוצה שיעתיקו את העיצוב.
 - Contact: קישורים בלבד (GitHub, LinkedIn, Facebook, Instagram).
 - כפתור "Download Resume" מקשר ל-`/resume.pdf`. בינתיים יש שם PDF זמני של עמוד אחד ("Resume coming soon"). גל יחליף אותו בקובץ באותו שם, בלי לגעת בקוד.
 - כותרת הלשונית ותיאור הדף (`metadata`) מעודכנים. התיאור כרגע "Hello World".
