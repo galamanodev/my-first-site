@@ -38,7 +38,7 @@ test("the links are GitHub, LinkedIn, Facebook, Instagram, Resume, in order", ()
   ]);
   expect(links.map((link) => link.getAttribute("href"))).toEqual([
     "https://github.com/galamanodev",
-    "https://www.linkedin.com/in/gal-amano-a70558376/",
+    "https://www.linkedin.com/in/gal-amano/",
     "https://www.facebook.com/gal.amano.7",
     "https://www.instagram.com/gal_amano/",
     "/resume.pdf",
