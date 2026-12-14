@@ -59,7 +59,7 @@ export const education: {
     years: "2024 – Present",
     title: "B.Sc. Computer Science",
     place: "HIT – Holon Institute of Technology · Third year, graduating 2027",
-    grades: ["GPA 90", "Algorithms 2: 96", "Probability: 96"],
+    grades: ["GPA 86", "Algorithms 2: 96", "Probability: 96"],
   },
   {
     years: "2018 – 2021",
