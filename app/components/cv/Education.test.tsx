@@ -53,7 +53,7 @@ test("the degree card shows the grades as tags", () => {
   const tags = within(screen.getByRole("list", { name: "Grades" }))
     .getAllByRole("listitem")
     .map((tag) => tag.textContent);
-  expect(tags).toEqual(["GPA 90", "Algorithms 2: 96", "Probability: 96"]);
+  expect(tags).toEqual(["GPA 86", "Algorithms 2: 96", "Probability: 96"]);
 });
 
 test("no AIDD workshop and no high school (Gal's decisions)", () => {
@@ -63,10 +63,10 @@ test("no AIDD workshop and no high school (Gal's decisions)", () => {
   expect(text).not.toMatch(/high school|secondary/i);
 });
 
-test("about-me.md says GPA 90, like the site", () => {
+test("about-me.md says GPA 86, like the site", () => {
   const aboutMe = readFileSync(join(root, "content", "about-me.md"), "utf8");
-  expect(aboutMe).toMatch(/ממוצע: 90/);
-  expect(aboutMe).not.toMatch(/ממוצע: 85/);
+  expect(aboutMe).toMatch(/ממוצע: 86/);
+  expect(aboutMe).not.toMatch(/ממוצע: 90/);
 });
 
 test("the illustration is decorative and sits on the left, before the cards", () => {
