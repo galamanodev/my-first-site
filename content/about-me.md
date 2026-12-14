@@ -48,7 +48,7 @@
 
 ## כישורים טכניים
 
-- שפות: Python, C, C#, SQL, HTML & CSS
+- שפות: Python, C, C++, C#, JavaScript, TypeScript, SQL, HTML & CSS
 - פיתוח ווב: React, Next.js, TypeScript, Tailwind CSS, פריסה ב-Vercel
 - מסדי נתונים: PostgreSQL, תכנון מסדי נתונים
 - AI: Claude Code וכלי AI לפיתוח, AI agent pipelines

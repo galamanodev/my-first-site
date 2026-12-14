@@ -19,9 +19,14 @@ const HINT = "Hover or tap a tool to see what I did with it";
 const SKILLS: [string, string][] = [
   ["Python", "Built a face recognition system at Magshimim"],
   ["C", "My first programming language, learned in depth at Magshimim"],
+  ["C++", "One of the first programming languages I learned"],
   ["C#", "Comfortable with the language and its object-oriented style"],
   ["HTML", "Building web pages, including this site"],
   ["CSS", "Layout and styling for this site"],
+  [
+    "JavaScript",
+    "The programming language of the web, running in every browser",
+  ],
   ["TypeScript", "This site and its chatbot are written in TypeScript"],
   ["React", "The interface of this site, including the chat window"],
   ["Next.js", "This site: the pages and the server route behind the chatbot"],
@@ -52,7 +57,7 @@ test("the section is the Skills section, titled Skills", () => {
   expect(section.getAttribute("aria-labelledby")).toBe(heading.id);
 });
 
-test("shows the 14 tools in order, each as a button with its name", () => {
+test("shows the 16 tools in order, each as a button with its name", () => {
   render(<Skills />);
   const buttons = within(screen.getByRole("list")).getAllByRole("button");
   expect(buttons.map((button) => button.getAttribute("aria-label"))).toEqual(
