@@ -18,7 +18,7 @@ test("the skills list starts on the same line as skills:", () => {
   const line = codeText()
     .split("\n")
     .find((l) => l.trim().startsWith("skills:"));
-  expect(line?.trim()).toBe('skills: ["Python", "C", "C#", "SQL",');
+  expect(line?.trim()).toBe('skills: ["Python", "C", "C++", "C#",');
 });
 
 test("has exactly these fields, in this order", () => {
@@ -73,12 +73,14 @@ test("never mentions Java (Gal never used it)", () => {
   expect(codeText()).not.toMatch(/\bJava\b/);
 });
 
-test("lists the 11 main skills, in order", () => {
+test("lists the 13 main skills, in order", () => {
   const text = codeText();
   const skills = [
     "Python",
     "C",
+    "C++",
     "C#",
+    "JavaScript",
     "SQL",
     "React",
     "Next.js",

@@ -2,6 +2,7 @@
 // so fixing a sentence never means touching a component.
 
 export const site = {
+  url: "https://gal-amano.com",
   title: "Gal Amano · Computer Science Student",
   description:
     "Gal Amano is a Computer Science student at HIT who builds with AI and thinks like a defender. CV, skills, projects and contact.",
@@ -114,6 +115,13 @@ export const skills: {
     detail: "My first programming language, learned in depth at Magshimim",
   },
   {
+    name: "C++",
+    logo: "/skills/cplusplus-plain.svg",
+    bg: "#00599C",
+    tone: "white",
+    detail: "One of the first programming languages I learned",
+  },
+  {
     name: "C#",
     logo: "/skills/csharp-plain.svg",
     bg: "#68217A",
@@ -133,6 +141,13 @@ export const skills: {
     bg: "#663399",
     tone: "white",
     detail: "Layout and styling for this site",
+  },
+  {
+    name: "JavaScript",
+    logo: "/skills/javascript-plain.svg",
+    bg: "#000000",
+    tone: "original",
+    detail: "The programming language of the web, running in every browser",
   },
   {
     name: "TypeScript",
@@ -225,7 +240,9 @@ export const coder = {
   skills: [
     "Python",
     "C",
+    "C++",
     "C#",
+    "JavaScript",
     "SQL",
     "React",
     "Next.js",
