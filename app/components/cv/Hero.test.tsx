@@ -63,10 +63,13 @@ test("Contact me jumps to the Contact section", () => {
   expect(link.getAttribute("href")).toBe("#contact");
 });
 
-test("Download Resume links to /resume.pdf", () => {
+test("View Resume opens /resume.pdf in a new tab instead of downloading it", () => {
   render(<Hero />);
-  const link = screen.getByRole("link", { name: "Download Resume" });
+  const link = screen.getByRole("link", { name: "View Resume" });
   expect(link.getAttribute("href")).toBe("/resume.pdf");
+  expect(link.getAttribute("target")).toBe("_blank");
+  expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+  expect(link.hasAttribute("download")).toBe(false);
 });
 
 test("public/resume.pdf exists and is a PDF", () => {

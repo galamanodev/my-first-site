@@ -59,10 +59,10 @@ const social = [
   },
 ];
 
-const downloadPaths = [
-  "M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2",
-  "M7 11l5 5l5 -5",
-  "M12 4l0 12",
+const externalLinkPaths = [
+  "M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6",
+  "M11 13l9 -9",
+  "M15 4h5v5",
 ];
 
 const iconLink =
@@ -117,11 +117,12 @@ export default function Hero() {
           </a>
           <a
             href={links.resume}
-            download
+            target="_blank"
+            rel="noopener noreferrer"
             className="flex h-12 items-center gap-2 rounded-full bg-gradient-to-r from-pink-600 to-violet-600 px-7 text-sm font-semibold tracking-wider text-white uppercase transition-opacity hover:opacity-90"
           >
-            Download Resume
-            <Icon paths={downloadPaths} />
+            View Resume
+            <Icon paths={externalLinkPaths} />
           </a>
         </div>
       </div>

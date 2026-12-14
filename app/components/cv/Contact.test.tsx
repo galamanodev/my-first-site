@@ -43,11 +43,11 @@ test("the links are GitHub, LinkedIn, Facebook, Instagram, Resume, in order", ()
     "https://www.instagram.com/gal_amano/",
     "/resume.pdf",
   ]);
-  for (const link of links.slice(0, 4)) {
+  for (const link of links) {
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
   }
-  expect(links[4].hasAttribute("download")).toBe(true);
+  expect(links[4].hasAttribute("download")).toBe(false);
 });
 
 test("ends with the approved closing text as one paragraph, then a signature", () => {

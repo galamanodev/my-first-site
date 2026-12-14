@@ -58,7 +58,12 @@ export default function Contact() {
             </li>
           ))}
           <li>
-            <a href={links.resume} download className={linkStyle}>
+            <a
+              href={links.resume}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={linkStyle}
+            >
               Resume
             </a>
           </li>
