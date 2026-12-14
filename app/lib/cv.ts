@@ -212,7 +212,7 @@ export const closing = {
 // Same addresses as content/about-me.md (a test checks they match).
 export const links = {
   github: "https://github.com/galamanodev",
-  linkedin: "https://www.linkedin.com/in/gal-amano-a70558376/",
+  linkedin: "https://www.linkedin.com/in/gal-amano/",
   facebook: "https://www.facebook.com/gal.amano.7",
   instagram: "https://www.instagram.com/gal_amano/",
   email: "gal.amano.dev@gmail.com",
