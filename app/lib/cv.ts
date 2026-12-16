@@ -26,8 +26,8 @@ export const hero: {
 // The About section. Approved by Gal word for word on 2026-12-12.
 export const about = {
   title: "About me",
-  kicker: "Who I am?",
-  text: "I'm Gal Amano, a third-year Computer Science student at HIT (Holon Institute of Technology), graduating in 2027. I love building software end to end, from the database and the backend to the interface people actually click on, and I pick up new tools fast. I'm a graduate of Magshimim, a three-year program in cyber and programming, and I served in the IDF as a network administrator, so I also care about how systems connect and how to keep them secure. These days I build a lot with AI tools: this site, including the chatbot in the corner, is one example. I'm looking for a full-time role in full-stack, backend or frontend development, or in security, and I'm open to any opportunity where I can learn fast and contribute.",
+  kicker: "Who I am",
+  text: "I'm Gal Amano, a third-year Computer Science student at HIT (Holon Institute of Technology), graduating in 2027. I love building software end to end, from the database and the backend to the interface people actually click on, and I pick up new tools fast. I'm a graduate of Magshimim, a three-year program in cybersecurity and programming, and I served in the IDF as a network administrator, so I also care about how systems connect and how to keep them secure. These days I build a lot with AI tools: this site, including the chatbot in the corner, is one example. I'm looking for a full-time role in full-stack, backend or frontend development, or in security, and I'm open to any opportunity where I can learn fast and contribute.",
   photo: { src: "/me.jpg", alt: "Gal Amano", size: 600 },
 };
 
@@ -64,7 +64,7 @@ export const education: {
   {
     years: "2018 – 2021",
     title: "Magshimim",
-    place: "Three-year program in cyber security and programming",
+    place: "Three-year program in cybersecurity and programming",
   },
 ];
 
@@ -205,7 +205,7 @@ export const skills: {
 // line follows the friend's site, at Gal's request).
 // One paragraph, under the links (Gal asked for a single column).
 export const closing = {
-  text: "From my first lines of C at Magshimim to this site, I've kept building and learning. I care about code that is clean, secure and does what it promises. I'm graduating in 2027 and looking for a full-time role in development (full-stack, backend or frontend) or in security, with a team I can learn from. If that sounds like you, I'd love to talk.",
+  text: "From my first lines of C at Magshimim to this site, I've kept building and learning. I care about code that is clean and secure, and does what it promises. I'm graduating in 2027 and looking for a full-time role in development (full-stack, backend or frontend) or in security, with a team I can learn from. If that sounds like you, I'd love to talk.",
   signature: "— Gal Amano",
 };
 

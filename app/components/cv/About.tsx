@@ -25,7 +25,7 @@ export default function About() {
 
       <div className="max-w-[560px] lg:order-1">
         {/* The photo and the label start 42px lower, on the line of the
-            paragraph's first row of text (below "Who I am?"). */}
+            paragraph's first row of text (below "Who I am"). */}
         <h3 className="mb-5 text-xl leading-none font-medium text-accent uppercase">
           {about.kicker}
         </h3>
