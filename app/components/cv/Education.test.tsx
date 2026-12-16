@@ -43,7 +43,7 @@ test("shows two cards in order: the degree, then Magshimim", () => {
   expect(within(magshimim).getByText("2018 – 2021")).toBeTruthy();
   expect(
     within(magshimim).getByText(
-      "Three-year program in cyber security and programming",
+      "Three-year program in cybersecurity and programming",
     ),
   ).toBeTruthy();
 });

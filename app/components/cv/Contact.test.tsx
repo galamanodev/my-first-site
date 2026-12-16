@@ -54,7 +54,7 @@ test("ends with the approved closing text as one paragraph, then a signature", (
   render(<Contact />);
   expect(
     screen.getByText(
-      "From my first lines of C at Magshimim to this site, I've kept building and learning. I care about code that is clean, secure and does what it promises. I'm graduating in 2027 and looking for a full-time role in development (full-stack, backend or frontend) or in security, with a team I can learn from. If that sounds like you, I'd love to talk.",
+      "From my first lines of C at Magshimim to this site, I've kept building and learning. I care about code that is clean and secure, and does what it promises. I'm graduating in 2027 and looking for a full-time role in development (full-stack, backend or frontend) or in security, with a team I can learn from. If that sounds like you, I'd love to talk.",
     ),
   ).toBeTruthy();
   expect(screen.getByText("— Gal Amano")).toBeTruthy();
