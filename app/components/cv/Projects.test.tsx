@@ -6,7 +6,7 @@ afterEach(cleanup);
 
 // Approved by Gal word for word on 2026-12-12.
 const DESCRIPTION =
-  "This site, built during the AIDD (AI-Driven Development) workshop with Claude Code. A CV page with an AI chatbot that answers questions about me: it runs on the Claude API, streams its answers, and is protected by rate and usage limits. Every change went through a small pull request with automated tests.";
+  "This site, built during the AIDD (AI-Driven Development) workshop with Claude Code. A CV page with an AI chatbot in the corner that answers questions about me: it runs on the Claude API, streams its answers, and is protected by rate and usage limits. Every change went through a small pull request with automated tests.";
 
 function card() {
   return screen.getByRole("figure", {
