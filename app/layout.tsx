@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import ChatWidget from "./components/ChatWidget";
+import { isChatEnabled } from "./lib/chatSwitch";
 import { site } from "./lib/cv";
 import "./globals.css";
 
@@ -41,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         {children}
-        <ChatWidget />
+        {isChatEnabled() && <ChatWidget />}
       </body>
     </html>
   );

@@ -20,7 +20,9 @@ export type ChatError = "invalid_request" | "too_long";
 // What /api/chat answers when there is no reply to stream: an error code for
 // a bad request (400), or "upstream_error" when Claude could not answer (502).
 // A reply is streamed as plain text (200) instead.
-export type ChatErrorResponse = { error: ChatError | "upstream_error" };
+export type ChatErrorResponse = {
+  error: ChatError | "upstream_error" | "chat_disabled";
+};
 
 export type ParseResult =
   | { ok: true; question: string; messages: ChatMessage[] }

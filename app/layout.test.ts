@@ -6,8 +6,8 @@ import { expect, test } from "vitest";
 // these checks are about what the file wires together.
 const layout = readFileSync(join(process.cwd(), "app", "layout.tsx"), "utf8");
 
-test("the layout still renders the chat widget (spec 10)", () => {
-  expect(layout).toMatch(/<ChatWidget\s*\/>/);
+test("the layout renders the chat widget only when the chat is switched on", () => {
+  expect(layout).toMatch(/\{isChatEnabled\(\)\s*&&\s*<ChatWidget\s*\/>\}/);
 });
 
 test("the site is in English (lang=en)", () => {

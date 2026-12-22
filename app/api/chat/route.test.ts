@@ -50,9 +50,12 @@ beforeEach(() => {
     chunks: replies(["Gal studies ", "CS."]).chunks,
   }));
   consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+  // The chat is on in these tests; one test switches it off.
+  vi.stubEnv("CHAT_ENABLED", "true");
 });
 afterEach(() => {
   consoleError.mockRestore();
+  vi.unstubAllEnvs();
 });
 
 function ask(text: string) {
@@ -70,6 +73,14 @@ function chatRequest(body: string) {
 }
 
 describe("POST /api/chat", () => {
+  test("answers 503 chat_disabled without calling Claude when the chat is off", async () => {
+    vi.stubEnv("CHAT_ENABLED", "");
+    const response = await ask("Who is Gal?");
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "chat_disabled" });
+    expect(streamClaudeMock).not.toHaveBeenCalled();
+  });
+
   test("rejects a body over 32,000 characters before parsing it", async () => {
     // Valid JSON, but a huge "history" of short-enough messages.
     const messages = Array.from({ length: 100 }, () => ({
