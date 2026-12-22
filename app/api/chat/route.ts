@@ -10,6 +10,7 @@ import {
   streamClaude,
   type ReplyChunks,
 } from "../../lib/claude";
+import { isChatEnabled } from "../../lib/chatSwitch";
 import { buildSystemPrompt, loadAboutMe } from "../../lib/systemPrompt";
 
 // Response.json with the error type checked by TypeScript.
@@ -68,6 +69,10 @@ function replyStream(chunks: ReplyChunks, visitor: AbortSignal) {
 // Every check that can reject the request runs first, so a bad request
 // never reaches Claude (and never costs money).
 export async function POST(request: Request) {
+  // The chat is switched off (CHAT_ENABLED is not "true"): answer at once,
+  // without reading the body or calling Claude.
+  if (!isChatEnabled()) return answer({ error: "chat_disabled" }, 503);
+
   // Refuse an oversized body before reading it, when the size is announced
   // up front (in bytes), and again after reading it (in characters), since
   // the header can be missing.

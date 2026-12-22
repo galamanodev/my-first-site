@@ -27,7 +27,7 @@ export const hero: {
 export const about = {
   title: "About me",
   kicker: "Who I am?",
-  text: "I'm Gal Amano, a third-year Computer Science student at HIT (Holon Institute of Technology), graduating in 2027. I love building software end to end, from the database and the backend to the interface people actually click on, and I pick up new tools fast. I'm a graduate of Magshimim, a three-year program in cyber and programming, and I served in the IDF as a network administrator, so I also care about how systems connect and how to keep them secure. These days I build a lot with AI tools: this site, including the chatbot in the corner, is one example. I'm looking for a full-time role in full-stack, backend or frontend development, or in security, and I'm open to any opportunity where I can learn fast and contribute.",
+  text: "I'm Gal Amano, a third-year Computer Science student at HIT (Holon Institute of Technology), graduating in 2027. I love building software end to end, from the database and the backend to the interface people actually click on, and I pick up new tools fast. I'm a graduate of Magshimim, a three-year program in cyber and programming, and I served in the IDF as a network administrator, so I also care about how systems connect and how to keep them secure. These days I build a lot with AI tools: this site, including its AI chatbot, is one example. I'm looking for a full-time role in full-stack, backend or frontend development, or in security, and I'm open to any opportunity where I can learn fast and contribute.",
   photo: { src: "/me.jpg", alt: "Gal Amano", size: 600 },
 };
 
@@ -84,7 +84,7 @@ export const project = {
   ],
   myRole: "Solo Developer",
   description:
-    "This site, built during the AIDD (AI-Driven Development) workshop with Claude Code. A CV page with an AI chatbot in the corner that answers questions about me: it runs on the Claude API, streams its answers, and is protected by rate and usage limits. Every change went through a small pull request with automated tests.",
+    "This site, built during the AIDD (AI-Driven Development) workshop with Claude Code. A CV page with an AI chatbot that answers questions about me: it runs on the Claude API, streams its answers, and is protected by rate and usage limits. Every change went through a small pull request with automated tests.",
 };
 
 // The Skills section: one tile per tool, and what Gal did with it.
